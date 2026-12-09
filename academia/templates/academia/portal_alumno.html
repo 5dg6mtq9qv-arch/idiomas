@@ -37,6 +37,33 @@
     </div>
   </div>
 
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">Clases en línea · {{ alumno.horario_preferido }}</span>
+        <h2>Próximas Sesiones Agendadas</h2>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fecha</th><th>Horario</th><th>Docente</th><th>Modalidad</th><th>Estado</th></tr></thead>
+        <tbody>
+          {% for s in proximas_sesiones %}
+            <tr>
+              <td><strong>{{ s.fecha|date:"d/m/Y" }}</strong></td>
+              <td>{{ s.hora_inicio|time:"H:i" }} - {{ s.hora_fin|time:"H:i" }}</td>
+              <td>{{ s.docente.nombre_completo }}</td>
+              <td>{{ s.get_modalidad_display }}</td>
+              <td><span class="status {{ s.estado|lower }}">{{ s.get_estado_display }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="empty">Tu docente confirmará pronto tus horarios acordados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <div class="two-cols">
     <div class="card">
       <div class="card-head"><div><span class="eyebrow">Pagos</span><h2>Mis Cobros y Mensualidades</h2></div></div>

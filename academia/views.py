@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, time, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from functools import wraps
 
@@ -6,12 +6,13 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Q, Sum
+from django.db.models import Count, Q, Sum
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from .forms import (
+    AgendaDocenteForm,
     AlumnoForm,
     ClaseRegistroForm,
     CobroForm,
@@ -25,6 +26,7 @@ from .forms import (
 )
 from .models import (
     Academia,
+    AgendaDocente,
     Alumno,
     ClaseRegistro,
     Cobro,
@@ -118,6 +120,67 @@ def _crear_factura_calculada(
     )
 
 
+def _generar_agenda_alumno(alumno, semanas=4):
+    """Genera sesiones iniciales en la agenda del docente asignado sin chocar con otros bloques."""
+    docente = alumno.docente
+    if not docente:
+        docente = (
+            Docente.objects.filter(activo=True)
+            .annotate(num_alumnos=Count("alumnos"))
+            .order_by("num_alumnos", "id")
+            .first()
+        )
+        if not docente:
+            return 0
+        alumno.docente = docente
+        alumno.save(update_fields=["docente"])
+
+    hoy = timezone.localdate()
+    if AgendaDocente.objects.filter(alumno=alumno, docente=docente, fecha__gte=hoy).exists():
+        return 0
+
+    sesiones_por_semana = max(1, min(int(alumno.horas_semanales or 2), 5))
+    dias_patron = [0, 2, 4, 1, 3][:sesiones_por_semana]  # Lun, Mié, Vie, Mar, Jue
+    horas_candidatas = [19, 18, 20, 17, 16, 10, 11, 15, 9]
+    creadas = 0
+
+    # Primer lunes próximo (o mañana si coincide)
+    inicio_semana = hoy + timedelta(days=1)
+    for sem in range(semanas):
+        base = inicio_semana + timedelta(weeks=sem)
+        for offset_dia in dias_patron:
+            fecha_sesion = base + timedelta(days=offset_dia)
+            # Evitar sábado/domingo por defecto salvo ajuste manual
+            if fecha_sesion.weekday() >= 5:
+                fecha_sesion += timedelta(days=(7 - fecha_sesion.weekday()))
+            ocupadas = set(
+                AgendaDocente.objects.filter(docente=docente, fecha=fecha_sesion)
+                .exclude(estado="CANCELADA")
+                .values_list("hora_inicio", flat=True)
+            )
+            hora_elegida = None
+            for h in horas_candidatas:
+                t = time(h, 0)
+                if t not in ocupadas:
+                    hora_elegida = t
+                    break
+            if hora_elegida is None:
+                continue
+            AgendaDocente.objects.create(
+                docente=docente,
+                alumno=alumno,
+                curso=alumno.curso,
+                fecha=fecha_sesion,
+                hora_inicio=hora_elegida,
+                hora_fin=time((hora_elegida.hour + 1) % 24, 0),
+                modalidad="ONLINE",
+                estado="PROGRAMADA",
+                notas=f"Horario a acordar · Preferencia: {alumno.horario_preferido}",
+            )
+            creadas += 1
+    return creadas
+
+
 def inicio(request):
     cursos = Curso.objects.filter(activo=True)
     return render(request, "academia/inicio.html", {"cursos": cursos})
@@ -157,6 +220,7 @@ def registro(request):
                     monto=alumno.curso.precio_matricula,
                     fecha_vencimiento=hoy,
                 )
+        _generar_agenda_alumno(alumno)
         login(request, user)
         messages.success(
             request,
@@ -641,6 +705,7 @@ def portal_docente(request):
     mis_alumnos = docente.alumnos.filter(estado="ACTIVO").select_related("curso")
     mis_clases = ClaseRegistro.objects.filter(docente=docente).select_related("alumno", "curso")[:15]
     mis_nominas = docente.nominas.all()[:12]
+    mi_agenda = docente.agenda.filter(fecha__gte=timezone.localdate()).select_related("alumno", "curso")[:25]
     return render(
         request,
         "academia/portal_docente.html",
@@ -649,6 +714,7 @@ def portal_docente(request):
             "mis_alumnos": mis_alumnos,
             "mis_clases": mis_clases,
             "mis_nominas": mis_nominas,
+            "mi_agenda": mi_agenda,
         },
     )
 
@@ -664,6 +730,9 @@ def portal_alumno(request):
     cobros = alumno.cobros.prefetch_related("pagos").all()
     facturas = alumno.facturas.all()
     clases = alumno.clases.select_related("docente", "curso")[:15]
+    proximas_sesiones = alumno.sesiones_agendadas.filter(
+        fecha__gte=timezone.localdate()
+    ).exclude(estado="CANCELADA").select_related("docente", "curso")[:10]
     saldo_pendiente = sum((c.saldo for c in cobros if c.estado != "ANULADO"), Decimal("0.00"))
     return render(
         request,
@@ -673,6 +742,62 @@ def portal_alumno(request):
             "cobros": cobros,
             "facturas": facturas,
             "clases": clases,
+            "proximas_sesiones": proximas_sesiones,
             "saldo_pendiente": saldo_pendiente,
         },
     )
+
+
+@docente_o_admin_required
+def agenda(request):
+    docente_actual = getattr(request.user, "perfil_docente", None)
+    es_admin = es_administradora(request.user)
+    form = AgendaDocenteForm(
+        request.POST or None,
+        docente_limitado=None if es_admin else docente_actual,
+    )
+    if request.method == "POST":
+        accion = request.POST.get("accion")
+        if accion == "generar_agenda_alumno" and es_admin:
+            al = get_object_or_404(Alumno, pk=request.POST.get("alumno_id"))
+            creadas = _generar_agenda_alumno(al)
+            messages.success(request, f"Se generaron {creadas} sesiones en la agenda docente para {al.nombre_completo}.")
+            return redirect("agenda")
+        if form.is_valid():
+            sesion = form.save()
+            messages.success(request, f"Sesión agendada para {sesion.fecha:%d/%m/%Y} {sesion.hora_inicio:%H:%M}.")
+            return redirect("agenda")
+
+    sesiones = AgendaDocente.objects.select_related("docente", "alumno", "curso")
+    if not es_admin and docente_actual:
+        sesiones = sesiones.filter(docente=docente_actual)
+    docente_id = request.GET.get("docente")
+    if es_admin and docente_id and docente_id.isdigit():
+        sesiones = sesiones.filter(docente_id=docente_id)
+
+    return render(
+        request,
+        "academia/agenda.html",
+        {
+            "sesiones": sesiones[:80],
+            "form": form,
+            "docentes": Docente.objects.filter(activo=True),
+            "alumnos": Alumno.objects.filter(estado="ACTIVO"),
+            "docente_id": docente_id or "",
+        },
+    )
+
+
+@docente_o_admin_required
+def cambiar_estado_agenda(request, pk):
+    sesion = get_object_or_404(AgendaDocente, pk=pk)
+    docente_actual = getattr(request.user, "perfil_docente", None)
+    if not es_administradora(request.user) and (not docente_actual or sesion.docente_id != docente_actual.id):
+        raise PermissionDenied("No puedes modificar sesiones de otro docente.")
+    if request.method == "POST":
+        nuevo = request.POST.get("estado")
+        if nuevo in dict(AgendaDocente.ESTADO_CHOICES):
+            sesion.estado = nuevo
+            sesion.save(update_fields=["estado"])
+            messages.success(request, f"Sesión actualizada a {sesion.get_estado_display()}.")
+    return redirect(request.META.get("HTTP_REFERER") or ("portal_docente" if docente_actual else "agenda"))

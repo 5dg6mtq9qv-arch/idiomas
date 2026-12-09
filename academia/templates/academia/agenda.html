@@ -1,0 +1,101 @@
+{% extends "academia/base.html" %}
+{% block title %}Agenda Docente{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Programación de Clases en Línea</span>
+      <h1>Agenda Docente</h1>
+      <p>Horarios generados automáticamente al inscribirse cada alumno y bloques a acordar.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" data-open-modal="modal-agenda">+ Agendar sesión</button>
+    </div>
+  </div>
+
+  {% if es_administradora %}
+    <div class="card" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+      <form method="get" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <select name="docente" class="campo" style="width:240px;">
+          <option value="">Todos los docentes</option>
+          {% for d in docentes %}
+            <option value="{{ d.pk }}" {% if docente_id == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.nombre_completo }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-soft">Filtrar</button>
+      </form>
+
+      <form method="post" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="generar_agenda_alumno">
+        <select name="alumno_id" class="campo" style="width:240px;" required>
+          <option value="">Generar agenda para alumno...</option>
+          {% for a in alumnos %}
+            <option value="{{ a.pk }}">{{ a.nombre_completo }} ({{ a.horas_semanales }}h/sem)</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-gold">↻ Generar 4 semanas</button>
+      </form>
+    </div>
+  {% endif %}
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Horario</th>
+            <th>Docente</th>
+            <th>Alumno</th>
+            <th>Curso</th>
+            <th>Notas / Preferencia</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sesiones %}
+            <tr>
+              <td><strong>{{ s.fecha|date:"d/m/Y" }}</strong></td>
+              <td>{{ s.hora_inicio|time:"H:i" }} - {{ s.hora_fin|time:"H:i" }}</td>
+              <td>{{ s.docente.nombre_completo }}</td>
+              <td>{{ s.alumno.nombre_completo|default:"Bloque libre" }}</td>
+              <td>{{ s.curso.codigo|default:"-" }}</td>
+              <td><small style="color:var(--muted);">{{ s.notas|default:"-" }}</small></td>
+              <td><span class="status {{ s.estado|lower }}">{{ s.get_estado_display }}</span></td>
+              <td style="display:flex;gap:5px;">
+                {% if s.estado == "PROGRAMADA" %}
+                  <form method="post" action="{% url 'cambiar_estado_agenda' s.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="estado" value="CONFIRMADA">
+                    <button type="submit" class="btn btn-primary btn-sm">Confirmar</button>
+                  </form>
+                {% endif %}
+                {% if s.estado == "PROGRAMADA" or s.estado == "CONFIRMADA" %}
+                  <form method="post" action="{% url 'cambiar_estado_agenda' s.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="estado" value="COMPLETADA">
+                    <button type="submit" class="btn btn-soft btn-sm">Completar</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="8" class="empty">No hay sesiones agendadas todavía.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<dialog class="modal" id="modal-agenda">
+  <form method="post">
+    {% csrf_token %}
+    <div class="modal-head"><div><span class="eyebrow">Nueva sesión</span><h2>Agendar Clase</h2></div><button type="button" data-close-modal>×</button></div>
+    <div class="modal-body">{% include "academia/_form_fields.html" %}</div>
+    <div class="modal-actions"><button type="button" class="btn btn-soft" data-close-modal>Cancelar</button><button type="submit" class="btn btn-primary">Guardar sesión</button></div>
+  </form>
+</dialog>
+{% endblock %}

@@ -28,6 +28,7 @@
         <a href="{% url 'precios' %}" class="{% if request.resolver_match.url_name == 'precios' or request.resolver_match.url_name == 'editar_curso' %}active{% endif %}"><i>✦</i> Cursos y Precios</a>
         <a href="{% url 'alumnos' %}" class="{% if request.resolver_match.url_name == 'alumnos' or request.resolver_match.url_name == 'detalle_alumno' %}active{% endif %}"><i>♙</i> Alumnos</a>
         <a href="{% url 'docentes' %}" class="{% if request.resolver_match.url_name == 'docentes' %}active{% endif %}"><i>✎</i> Docentes</a>
+        <a href="{% url 'agenda' %}" class="{% if request.resolver_match.url_name == 'agenda' %}active{% endif %}"><i>◷</i> Agenda Docente</a>
         <a href="{% url 'clases' %}" class="{% if request.resolver_match.url_name == 'clases' %}active{% endif %}"><i>▣</i> Clases y Avance</a>
         <span class="nav-label">Facturación y Caja</span>
         <a href="{% url 'pagos' %}" class="{% if request.resolver_match.url_name == 'pagos' %}active{% endif %}"><i>$</i> Cobros y Nómina</a>
@@ -36,6 +37,7 @@
       {% elif es_docente %}
         <span class="nav-label">Portal Docente</span>
         <a href="{% url 'portal_docente' %}" class="{% if request.resolver_match.url_name == 'portal_docente' %}active{% endif %}"><i>⌂</i> Mi Panel</a>
+        <a href="{% url 'agenda' %}" class="{% if request.resolver_match.url_name == 'agenda' %}active{% endif %}"><i>◷</i> Mi Agenda</a>
         <a href="{% url 'clases' %}" class="{% if request.resolver_match.url_name == 'clases' %}active{% endif %}"><i>▣</i> Registrar Clases</a>
       {% elif es_alumno %}
         <span class="nav-label">Portal del Alumno</span>

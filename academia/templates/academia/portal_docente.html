@@ -9,7 +9,48 @@
       <p>{{ docente.especialidad }} · {{ docente.get_nivel_certificado_display }}</p>
     </div>
     <div class="header-actions">
+      <a href="{% url 'agenda' %}" class="btn btn-soft">Ver agenda completa</a>
       <a href="{% url 'clases' %}" class="btn btn-primary">+ Registrar clase</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div><span class="eyebrow">Calendario interno</span><h2>Mi Agenda de Clases en Línea ({{ mi_agenda|length }})</h2></div>
+      <a href="{% url 'agenda' %}" class="text-link">Gestionar agenda →</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fecha</th><th>Hora</th><th>Alumno</th><th>Curso</th><th>Preferencia acordada</th><th>Estado</th><th>Acción</th></tr></thead>
+        <tbody>
+          {% for s in mi_agenda %}
+            <tr>
+              <td><strong>{{ s.fecha|date:"d/m/Y" }}</strong></td>
+              <td>{{ s.hora_inicio|time:"H:i" }} - {{ s.hora_fin|time:"H:i" }}</td>
+              <td>{{ s.alumno.nombre_completo|default:"-" }}</td>
+              <td>{{ s.curso.codigo|default:"-" }}</td>
+              <td><small style="color:var(--muted);">{{ s.notas|default:"-" }}</small></td>
+              <td><span class="status {{ s.estado|lower }}">{{ s.get_estado_display }}</span></td>
+              <td style="display:flex;gap:5px;">
+                {% if s.estado == "PROGRAMADA" %}
+                  <form method="post" action="{% url 'cambiar_estado_agenda' s.pk %}">
+                    {% csrf_token %}<input type="hidden" name="estado" value="CONFIRMADA">
+                    <button type="submit" class="btn btn-primary btn-sm">Confirmar</button>
+                  </form>
+                {% endif %}
+                {% if s.estado == "PROGRAMADA" or s.estado == "CONFIRMADA" %}
+                  <form method="post" action="{% url 'cambiar_estado_agenda' s.pk %}">
+                    {% csrf_token %}<input type="hidden" name="estado" value="COMPLETADA">
+                    <button type="submit" class="btn btn-soft btn-sm">Completar</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="empty">Aún no tienes sesiones próximas en tu agenda.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
   </div>
 
@@ -18,13 +59,13 @@
       <div class="card-head"><div><span class="eyebrow">Grupo asignado</span><h2>Mis Alumnos ({{ mis_alumnos|length }})</h2></div></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Alumno</th><th>Curso</th><th>Correo</th></tr></thead>
+          <thead><tr><th>Alumno</th><th>Curso</th><th>Horario preferido</th></tr></thead>
           <tbody>
             {% for a in mis_alumnos %}
               <tr>
-                <td><strong>{{ a.nombre_completo }}</strong></td>
+                <td><strong>{{ a.nombre_completo }}</strong><br><small style="color:var(--muted);">{{ a.correo }}</small></td>
                 <td>{{ a.curso.nombre|default:"-" }}</td>
-                <td>{{ a.correo }}</td>
+                <td><small>{{ a.horario_preferido }} ({{ a.horas_semanales }}h/sem)</small></td>
               </tr>
             {% empty %}
               <tr><td colspan="3" class="empty">No tienes alumnos asignados aún.</td></tr>
@@ -53,28 +94,6 @@
           </tbody>
         </table>
       </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-head"><div><span class="eyebrow">Historial</span><h2>Últimas clases registradas</h2></div></div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Fecha</th><th>Alumno</th><th>Tema</th><th>Asistencia</th><th>Desempeño</th></tr></thead>
-        <tbody>
-          {% for cl in mis_clases %}
-            <tr>
-              <td>{{ cl.fecha|date:"d/m/Y" }}</td>
-              <td>{{ cl.alumno.nombre_completo }}</td>
-              <td>{{ cl.tema }}</td>
-              <td><span class="status {{ cl.asistencia|lower }}">{{ cl.get_asistencia_display }}</span></td>
-              <td>{{ cl.desempeno }}/5 ★</td>
-            </tr>
-          {% empty %}
-            <tr><td colspan="5" class="empty">Aún no has registrado clases.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
     </div>
   </div>
 </div>

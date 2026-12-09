@@ -18,6 +18,7 @@ from academia.models import (
     PagoAlumno,
 )
 from academia.roles import GRUPO_ADMIN, GRUPO_ALUMNO, GRUPO_DOCENTE
+from academia.views import _generar_agenda_alumno
 
 
 class Command(BaseCommand):
@@ -50,11 +51,12 @@ class Command(BaseCommand):
                 "nivel": "A1",
                 "modalidad": "ONLINE",
                 "duracion_semanas": 12,
-                "horas_semana": 4,
-                "horario_referencia": "Lun y Mié · 19:00 - 21:00",
-                "precio_mensual": Decimal("65.00"),
-                "precio_matricula": Decimal("15.00"),
-                "descripcion": "Ideal para empezar desde cero: fonética brasileña, saludos, presente y conversaciones cotidianas.",
+                "horas_semana": 2,
+                "horario_referencia": "Horario a acordar (en línea)",
+                "precio_hora": Decimal("6.00"),
+                "precio_mensual": Decimal("48.00"),
+                "precio_matricula": Decimal("0.00"),
+                "descripcion": "Empieza desde cero: fonética brasileña, saludos, presente y conversaciones reales a $6/hora.",
                 "destacado": False,
             },
             {
@@ -63,24 +65,26 @@ class Command(BaseCommand):
                 "nivel": "A2",
                 "modalidad": "ONLINE",
                 "duracion_semanas": 12,
-                "horas_semana": 4,
-                "horario_referencia": "Mar y Jue · 19:00 - 21:00",
-                "precio_mensual": Decimal("75.00"),
-                "precio_matricula": Decimal("15.00"),
-                "descripcion": "Amplía tu vocabulario, tiempos pasados, viajes y fluidez en situaciones laborales.",
+                "horas_semana": 2,
+                "horario_referencia": "Horario a acordar (en línea)",
+                "precio_hora": Decimal("6.00"),
+                "precio_mensual": Decimal("48.00"),
+                "precio_matricula": Decimal("0.00"),
+                "descripcion": "Amplía tu vocabulario, tiempos pasados, viajes y fluidez en situaciones laborales a $6/hora.",
                 "destacado": True,
             },
             {
                 "codigo": "PT-B1",
                 "nombre": "Português Intermediário (B1)",
                 "nivel": "B1",
-                "modalidad": "HIBRIDO",
+                "modalidad": "ONLINE",
                 "duracion_semanas": 14,
-                "horas_semana": 4,
-                "horario_referencia": "Sábados · 09:00 - 13:00",
-                "precio_mensual": Decimal("85.00"),
+                "horas_semana": 3,
+                "horario_referencia": "Horario a acordar (en línea)",
+                "precio_hora": Decimal("6.00"),
+                "precio_mensual": Decimal("72.00"),
                 "precio_matricula": Decimal("0.00"),
-                "descripcion": "Debates, comprensión auditiva avanzada, subjuntivo y redacción profesional.",
+                "descripcion": "Debates, comprensión auditiva avanzada, subjuntivo y redacción profesional a $6/hora.",
                 "destacado": False,
             },
             {
@@ -89,17 +93,18 @@ class Command(BaseCommand):
                 "nivel": "CELPE",
                 "modalidad": "ONLINE",
                 "duracion_semanas": 8,
-                "horas_semana": 5,
-                "horario_referencia": "Lun, Mié y Vie · 18:00 - 19:40",
-                "precio_mensual": Decimal("110.00"),
+                "horas_semana": 4,
+                "horario_referencia": "Horario a acordar (en línea)",
+                "precio_hora": Decimal("6.00"),
+                "precio_mensual": Decimal("96.00"),
                 "precio_matricula": Decimal("0.00"),
-                "descripcion": "Simulacros reales de examen oral y escrito para certificación oficial del MEC de Brasil.",
+                "descripcion": "Simulacros reales de examen oral y escrito para certificación oficial del MEC de Brasil a $6/hora.",
                 "destacado": False,
             },
         ]
         cursos = {}
         for item in cursos_data:
-            curso, _ = Curso.objects.get_or_create(codigo=item["codigo"], defaults=item)
+            curso, _ = Curso.objects.update_or_create(codigo=item["codigo"], defaults=item)
             cursos[item["codigo"]] = curso
 
         grupo_doc, _ = Group.objects.get_or_create(name=GRUPO_DOCENTE)
@@ -231,6 +236,7 @@ class Command(BaseCommand):
                     "tarea": "Grabar audio de 1 minuto presentándose en portugués.",
                 },
             )
+            _generar_agenda_alumno(alumno, semanas=2)
 
         NominaDocente.objects.get_or_create(
             docente=docentes["profe.fernanda"],

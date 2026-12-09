@@ -21,6 +21,8 @@ urlpatterns = [
     path("facturas/<int:pk>/anular/", views.anular_factura, name="anular_factura"),
     path("finanzas/", views.finanzas, name="finanzas"),
     path("clases/", views.clases, name="clases"),
+    path("agenda/", views.agenda, name="agenda"),
+    path("agenda/<int:pk>/estado/", views.cambiar_estado_agenda, name="cambiar_estado_agenda"),
     path("docente/", views.portal_docente, name="portal_docente"),
     path("mi-portal/", views.portal_alumno, name="portal_alumno"),
 ]

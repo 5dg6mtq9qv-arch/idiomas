@@ -83,7 +83,13 @@ class Curso(models.Model):
     horario_referencia = models.CharField(
         max_length=120,
         blank=True,
-        default="Lun y Mié · 19:00 - 21:00",
+        default="Horario a acordar (en línea)",
+    )
+    precio_hora = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal("6.00"),
+        help_text="Tarifa por hora en línea (por defecto $6.00/h).",
     )
     precio_mensual = models.DecimalField(max_digits=10, decimal_places=2)
     precio_matricula = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
@@ -207,6 +213,17 @@ class Alumno(models.Model):
         blank=True,
         help_text="Dejar vacío para usar el precio mensual del curso asignado.",
     )
+    horas_semanales = models.PositiveSmallIntegerField(
+        default=2,
+        validators=[MinValueValidator(1), MaxValueValidator(20)],
+        help_text="Horas semanales acordadas (tarifa base $6.00/hora en línea).",
+    )
+    horario_preferido = models.CharField(
+        max_length=160,
+        blank=True,
+        default="Horario a acordar",
+        help_text="Ej. Lunes y Miércoles 19:00 o Tardes a acordar.",
+    )
     dia_vencimiento = models.PositiveSmallIntegerField(
         default=5,
         validators=[MinValueValidator(1), MaxValueValidator(28)],
@@ -237,8 +254,10 @@ class Alumno(models.Model):
         if self.tarifa_mensual_personalizada is not None:
             return self.tarifa_mensual_personalizada
         if self.curso:
-            return self.curso.precio_mensual
-        return Decimal("0.00")
+            if self.curso.precio_mensual and self.curso.precio_mensual > 0:
+                return self.curso.precio_mensual
+            return (self.curso.precio_hora or Decimal("6.00")) * Decimal(self.horas_semanales * 4)
+        return Decimal("6.00") * Decimal(self.horas_semanales * 4)
 
 
 class Cobro(models.Model):
@@ -528,3 +547,58 @@ class ClaseRegistro(models.Model):
 
     def __str__(self):
         return f"{self.alumno.nombre_completo} · {self.tema} ({self.fecha})"
+
+
+class AgendaDocente(models.Model):
+    ESTADO_CHOICES = [
+        ("PROGRAMADA", "Programada (por confirmar)"),
+        ("CONFIRMADA", "Confirmada"),
+        ("COMPLETADA", "Completada"),
+        ("REPROGRAMADA", "Reprogramada"),
+        ("CANCELADA", "Cancelada"),
+    ]
+    MODALIDAD_CHOICES = [
+        ("ONLINE", "En línea"),
+        ("PRESENCIAL", "Presencial"),
+    ]
+
+    docente = models.ForeignKey(
+        Docente,
+        on_delete=models.CASCADE,
+        related_name="agenda",
+    )
+    alumno = models.ForeignKey(
+        Alumno,
+        on_delete=models.CASCADE,
+        related_name="sesiones_agendadas",
+        null=True,
+        blank=True,
+    )
+    curso = models.ForeignKey(
+        Curso,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    fecha = models.DateField(default=timezone.localdate)
+    hora_inicio = models.TimeField()
+    hora_fin = models.TimeField()
+    modalidad = models.CharField(max_length=20, choices=MODALIDAD_CHOICES, default="ONLINE")
+    enlace_clase = models.CharField(
+        max_length=250,
+        blank=True,
+        default="https://meet.google.com/",
+        help_text="Enlace de videollamada para la clase en línea.",
+    )
+    estado = models.CharField(max_length=20, choices=ESTADO_CHOICES, default="PROGRAMADA")
+    notas = models.CharField(max_length=220, blank=True)
+    creado_en = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["fecha", "hora_inicio"]
+        verbose_name = "Sesión de Agenda Docente"
+        verbose_name_plural = "Agenda de Docentes"
+
+    def __str__(self):
+        alumno_txt = self.alumno.nombre_completo if self.alumno else "Bloque disponible"
+        return f"{self.docente.nombre_completo} · {self.fecha} {self.hora_inicio:%H:%M} · {alumno_txt}"

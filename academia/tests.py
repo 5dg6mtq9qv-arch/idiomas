@@ -5,7 +5,17 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from academia.models import Academia, Alumno, Cobro, Curso, Docente, Factura, GastoAcademia, NominaDocente
+from academia.models import (
+    Academia,
+    AgendaDocente,
+    Alumno,
+    Cobro,
+    Curso,
+    Docente,
+    Factura,
+    GastoAcademia,
+    NominaDocente,
+)
 from academia.roles import GRUPO_ADMIN
 
 
@@ -27,9 +37,16 @@ class AcademiaPlataformaTests(TestCase):
         resp = self.client.get(reverse("inicio"))
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "Português A1")
-        self.assertContains(resp, "65,00")
+        self.assertContains(resp, "6,00")
+        self.assertContains(resp, "Horario a acordar")
 
-    def test_registro_publico_alumno_crea_cuenta_y_cobros(self):
+    def test_registro_publico_alumno_crea_cuenta_cobros_y_agenda_docente(self):
+        docente = Docente.objects.create(
+            nombres="Fernanda",
+            apellidos="Oliveira",
+            identificacion="1755667788",
+            correo="fernanda@test.com",
+        )
         resp = self.client.post(
             reverse("registro"),
             {
@@ -40,6 +57,8 @@ class AcademiaPlataformaTests(TestCase):
                 "telefono": "0991234567",
                 "direccion": "Quito",
                 "curso": self.curso.pk,
+                "horas_semanales": 2,
+                "horario_preferido": "Tardes a acordar",
                 "username": "maria.pereira",
                 "password": "ClaveSegura123",
                 "password_confirm": "ClaveSegura123",
@@ -47,7 +66,9 @@ class AcademiaPlataformaTests(TestCase):
         )
         self.assertRedirects(resp, reverse("portal_alumno"))
         alumno = Alumno.objects.get(identificacion="1799887766")
+        self.assertEqual(alumno.docente, docente)
         self.assertEqual(alumno.cobros.count(), 2)  # mensualidad + matricula
+        self.assertGreaterEqual(AgendaDocente.objects.filter(docente=docente, alumno=alumno).count(), 4)
 
     def test_generar_mes_y_pago_con_factura_pdf(self):
         alumno = Alumno.objects.create(

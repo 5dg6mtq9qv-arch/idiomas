@@ -8,9 +8,14 @@
       <div class="brand-mark">PT</div>
       <div>
         <strong>{{ academia.nombre|default:"Fala Brasil · Academia de Português" }}</strong>
-        <small>Ensino de Português</small>
+        <small>Ensino de Português Online</small>
       </div>
     </a>
+    <nav style="display:flex;gap:22px;align-items:center;font-weight:600;color:var(--muted);">
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#precios">Precios</a>
+      <a href="#proposito">Nosotros</a>
+    </nav>
     <div style="display:flex;gap:10px;align-items:center;">
       {% if user.is_authenticated %}
         <a class="btn btn-primary" href="{% url 'redireccion_rol' %}">Ir a mi portal</a>
@@ -23,29 +28,67 @@
 
   <section class="hero">
     <div>
-      <span class="eyebrow">Curso de Português · Online y Presencial</span>
-      <h1>Habla portugués con <em>fluidez y confianza</em>.</h1>
-      <p>{{ academia.eslogan|default:"Aprende portugués desde cero hasta nivel avanzado con profesores certificados, grupos reducidos y seguimiento personalizado." }}</p>
-      <div style="display:flex;gap:12px;margin-top:26px;flex-wrap:wrap;">
-        <a class="btn btn-primary" href="{% url 'registro' %}">Inscribirme ahora</a>
-        <a class="btn btn-soft" href="#precios">Ver planes y precios</a>
+      <span class="status activo" style="margin-bottom:14px;">✦ Clases 100% en línea · $6,00 / hora · Horario a acordar</span>
+      <h1>Aprende portugués real, a tu ritmo y <em>sin horarios rígidos</em>.</h1>
+      <p>{{ academia.eslogan|default:"Clases en vivo por videollamada con profesores certificados. Paga solo $6 por hora, elige tu nivel y acuerda el horario que mejor se adapte a tu semana." }}</p>
+      <div style="display:flex;gap:12px;margin-top:26px;flex-wrap:wrap;align-items:center;">
+        <a class="btn btn-primary" href="{% url 'registro' %}">Registrarme y agendar →</a>
+        <a class="btn btn-soft" href="#precios">Ver niveles y tarifas</a>
+      </div>
+      <div style="display:flex;gap:24px;margin-top:28px;color:var(--muted);font-size:13px;flex-wrap:wrap;">
+        <span>✓ Sin matrícula</span>
+        <span>✓ Factura y portal de pagos</span>
+        <span>✓ Agenda directa con tu docente</span>
       </div>
     </div>
-    <div class="hero-card">
-      <h3>¿Por qué estudiar con nosotros?</h3>
-      <ul>
-        <li>Niveles MCER: A1 Iniciante, A2 Básico, B1, B2 y C1.</li>
-        <li>Preparación oficial para examen CELPE-Bras.</li>
-        <li>Portal del alumno con clases, avances, pagos y facturas PDF.</li>
-        <li>Profesores nativos y certificados con seguimiento continuo.</li>
-      </ul>
+
+    <div class="hero-card" style="position:relative;overflow:hidden;">
+      <span style="display:inline-block;background:rgba(255,255,255,0.14);padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:14px;">
+        Português ao vivo · Brasil &amp; Portugal
+      </span>
+      <h3 style="font-size:28px;color:#fff;margin-bottom:10px;">“Bom dia! Vamos falar português?”</h3>
+      <p style="color:rgba(255,255,255,0.82);font-size:14px;line-height:1.65;margin-bottom:20px;">
+        Desde tu primera clase practicas pronunciación, conversación cotidiana y cultura lusófona con seguimiento personalizado.
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="background:rgba(255,255,255,0.1);padding:14px;border-radius:14px;">
+          <small style="opacity:0.75;display:block;">Tarifa en línea</small>
+          <strong style="font-size:24px;color:var(--gold);">$6,00 / hora</strong>
+        </div>
+        <div style="background:rgba(255,255,255,0.1);padding:14px;border-radius:14px;">
+          <small style="opacity:0.75;display:block;">Modalidad</small>
+          <strong style="font-size:16px;color:#fff;">Horario a acordar</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="como-funciona">
+    <span class="eyebrow">Proceso simple</span>
+    <h2>¿Cómo empiezas en 3 pasos?</h2>
+    <div class="cards-grid" style="margin-top:20px;">
+      <div class="card">
+        <span class="eyebrow">Paso 01</span>
+        <h3 style="margin:6px 0;">Regístrate y elige tu nivel</h3>
+        <p style="color:var(--muted);line-height:1.6;margin:0;">Crea tu cuenta en 1 minuto, selecciona tu nivel (A1 a CELPE-Bras) y dinos tu disponibilidad horaria.</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Paso 02</span>
+        <h3 style="margin:6px 0;">Se genera tu agenda docente</h3>
+        <p style="color:var(--muted);line-height:1.6;margin:0;">Asignamos automáticamente un profesor y creamos su agenda inicial para coordinar y confirmar tus clases en línea.</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Paso 03</span>
+        <h3 style="margin:6px 0;">Aprende y gestiona tus pagos</h3>
+        <p style="color:var(--muted);line-height:1.6;margin:0;">Desde tu portal ves tus próximas clases, avances, cobros a $6/hora y descargas tus facturas en PDF.</p>
+      </div>
     </div>
   </section>
 
   <section class="section-block" id="precios">
-    <span class="eyebrow">Planes y Niveles</span>
-    <h2>Cursos y Precios</h2>
-    <p style="color:var(--muted);margin-bottom:24px;">Elige el nivel que se adapta a tu objetivo y regístrate en minutos.</p>
+    <span class="eyebrow">Planes transparentes</span>
+    <h2>Cursos, Niveles y Precios</h2>
+    <p style="color:var(--muted);margin-bottom:24px;">Todos nuestros cursos en línea tienen tarifa base de <strong>$6,00 por hora</strong> y <strong>horario a acordar</strong> con tu docente.</p>
     <div class="cards-grid">
       {% for curso in cursos %}
         <article class="course-card {% if curso.destacado %}featured{% endif %}">
@@ -55,18 +98,16 @@
           </div>
           <h3 style="margin:4px 0 0;font-size:21px;">{{ curso.nombre }}</h3>
           <div class="course-price">
-            ${{ curso.precio_mensual|floatformat:2 }} <small>/ mes</small>
+            ${{ curso.precio_hora|floatformat:2 }} <small>/ hora en línea</small>
           </div>
-          {% if curso.precio_matricula > 0 %}
-            <small style="color:var(--muted);">Matrícula única: ${{ curso.precio_matricula|floatformat:2 }}</small>
-          {% else %}
-            <small style="color:var(--green);font-weight:700;">Matrícula gratis</small>
-          {% endif %}
+          <small style="color:var(--green);font-weight:700;">
+            Ref. mensual ({{ curso.horas_semana }}h/sem): ${{ curso.precio_mensual|floatformat:2 }} · {% if curso.precio_matricula > 0 %}Matrícula ${{ curso.precio_matricula|floatformat:2 }}{% else %}Matrícula gratis{% endif %}
+          </small>
           <p style="color:var(--muted);font-size:13px;line-height:1.55;margin:4px 0;">
             {{ curso.descripcion|default:"Clases prácticas de conversación, gramática y cultura brasileña/portuguesa." }}
           </p>
           <div style="font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:auto;">
-            <div>⏱ {{ curso.duracion_semanas }} semanas · {{ curso.horas_semana }}h / semana</div>
+            <div>⏱ {{ curso.duracion_semanas }} semanas · {{ curso.horas_semana }}h sugeridas / semana</div>
             <div>📅 {{ curso.horario_referencia }}</div>
           </div>
           <a class="btn {% if curso.destacado %}btn-primary{% else %}btn-soft{% endif %} btn-block" href="{% url 'registro' %}?curso={{ curso.pk }}">
@@ -79,7 +120,7 @@
     </div>
   </section>
 
-  <section class="section-block two-cols">
+  <section class="section-block two-cols" id="proposito">
     <div class="card">
       <span class="eyebrow">01 · Propósito</span>
       <h2>Misión</h2>

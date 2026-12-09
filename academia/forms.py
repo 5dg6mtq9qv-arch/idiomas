@@ -3,8 +3,10 @@ from decimal import Decimal
 from django import forms
 from django.contrib.auth.models import Group, User
 from django.core.exceptions import ValidationError
+from django.db.models import Count
 
 from .models import (
+    AgendaDocente,
     Alumno,
     ClaseRegistro,
     Cobro,
@@ -39,6 +41,19 @@ class RegistroAlumnoForm(forms.Form):
         queryset=Curso.objects.filter(activo=True),
         label="Curso / Nivel de portugués",
         empty_label="Selecciona un nivel",
+    )
+    horas_semanales = forms.IntegerField(
+        min_value=1,
+        max_value=12,
+        initial=2,
+        label="Horas por semana ($6.00/h en línea)",
+    )
+    horario_preferido = forms.CharField(
+        max_length=160,
+        required=False,
+        initial="Horario a acordar",
+        label="Disponibilidad / horario preferido",
+        widget=forms.TextInput(attrs={"placeholder": "Ej. Lun y Mié 19:00 o tardes a acordar"}),
     )
     username = forms.CharField(max_length=150, label="Usuario para ingresar")
     password = forms.CharField(widget=forms.PasswordInput, min_length=6, label="Contraseña")
@@ -84,6 +99,12 @@ class RegistroAlumnoForm(forms.Form):
         grupo, _ = Group.objects.get_or_create(name=GRUPO_ALUMNO)
         user.groups.add(grupo)
 
+        docente_asignado = (
+            Docente.objects.filter(activo=True)
+            .annotate(num_alumnos=Count("alumnos"))
+            .order_by("num_alumnos", "id")
+            .first()
+        )
         alumno = Alumno.objects.create(
             user=user,
             nombres=data["nombres"],
@@ -93,6 +114,9 @@ class RegistroAlumnoForm(forms.Form):
             telefono=data.get("telefono", ""),
             direccion=data.get("direccion", ""),
             curso=data["curso"],
+            docente=docente_asignado,
+            horas_semanales=data.get("horas_semanales") or 2,
+            horario_preferido=(data.get("horario_preferido") or "").strip() or "Horario a acordar",
             estado="ACTIVO",
         )
         return user, alumno
@@ -109,6 +133,7 @@ class CursoForm(forms.ModelForm):
             "duracion_semanas",
             "horas_semana",
             "horario_referencia",
+            "precio_hora",
             "precio_mensual",
             "precio_matricula",
             "descripcion",
@@ -146,6 +171,8 @@ class AlumnoForm(forms.ModelForm):
             "direccion",
             "curso",
             "docente",
+            "horas_semanales",
+            "horario_preferido",
             "tarifa_mensual_personalizada",
             "dia_vencimiento",
             "estado",
@@ -407,4 +434,39 @@ class ClaseRegistroForm(forms.ModelForm):
         else:
             self.fields["alumno"].queryset = Alumno.objects.filter(estado="ACTIVO")
             self.fields["docente"].queryset = Docente.objects.filter(activo=True)
+        aplicar_estilos(self)
+
+
+class AgendaDocenteForm(forms.ModelForm):
+    class Meta:
+        model = AgendaDocente
+        fields = [
+            "docente",
+            "alumno",
+            "curso",
+            "fecha",
+            "hora_inicio",
+            "hora_fin",
+            "modalidad",
+            "enlace_clase",
+            "estado",
+            "notas",
+        ]
+        widgets = {
+            "fecha": forms.DateInput(attrs={"type": "date"}),
+            "hora_inicio": forms.TimeInput(attrs={"type": "time"}),
+            "hora_fin": forms.TimeInput(attrs={"type": "time"}),
+        }
+
+    def __init__(self, *args, docente_limitado=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if docente_limitado:
+            self.fields["docente"].queryset = Docente.objects.filter(pk=docente_limitado.pk)
+            self.fields["docente"].initial = docente_limitado
+            self.fields["alumno"].queryset = Alumno.objects.filter(
+                docente=docente_limitado, estado="ACTIVO"
+            )
+        else:
+            self.fields["docente"].queryset = Docente.objects.filter(activo=True)
+            self.fields["alumno"].queryset = Alumno.objects.filter(estado="ACTIVO")
         aplicar_estilos(self)
