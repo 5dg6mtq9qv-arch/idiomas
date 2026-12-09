@@ -106,7 +106,7 @@ def _crear_factura_calculada(
         pago=pago,
         fecha_emision=fecha_emision or timezone.localdate(),
         razon_social=razon_social or alumno.nombre_completo,
-        identificacion_fiscal=identificacion_fiscal or alumno.identificacion,
+        identificacion_fiscal=identificacion_fiscal or alumno.identificacion or "9999999999",
         correo_facturacion=correo_facturacion if correo_facturacion is not None else alumno.correo,
         direccion_facturacion=(
             direccion_facturacion if direccion_facturacion is not None else alumno.direccion
@@ -190,41 +190,26 @@ def registro(request):
     if request.user.is_authenticated:
         return redirect("redireccion_rol")
 
-    initial = {}
-    curso_id = request.GET.get("curso")
-    if curso_id and curso_id.isdigit():
-        initial["curso"] = curso_id
-
-    form = RegistroAlumnoForm(request.POST or None, initial=initial)
+    form = RegistroAlumnoForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user, alumno = form.save()
         hoy = timezone.localdate()
         mes_actual = hoy.strftime("%Y-%m")
-        if alumno.curso and alumno.cuota_mensual > 0:
+        if alumno.cuota_mensual > 0:
             Cobro.objects.create(
                 alumno=alumno,
                 curso=alumno.curso,
                 concepto="MENSUALIDAD",
                 mes=mes_actual,
-                descripcion=f"Mensualidad {alumno.curso.nombre} · {mes_actual}",
+                descripcion=f"Clases en línea ({alumno.horas_semanales}h/sem · $6/h) · {mes_actual}",
                 monto=alumno.cuota_mensual,
                 fecha_vencimiento=hoy.replace(day=min(alumno.dia_vencimiento, 28)),
             )
-            if alumno.curso.precio_matricula > 0:
-                Cobro.objects.create(
-                    alumno=alumno,
-                    curso=alumno.curso,
-                    concepto="MATRICULA",
-                    mes=mes_actual,
-                    descripcion=f"Matrícula {alumno.curso.nombre}",
-                    monto=alumno.curso.precio_matricula,
-                    fecha_vencimiento=hoy,
-                )
         _generar_agenda_alumno(alumno)
         login(request, user)
         messages.success(
             request,
-            f"Bem-vindo(a), {alumno.nombres}! Tu cuenta y matrícula inicial han sido creadas.",
+            f"Bem-vindo(a), {alumno.nombres}! Tu cuenta y agenda inicial fueron creadas; tu docente evaluará tu nivel en la primera clase.",
         )
         return redirect("portal_alumno")
 
@@ -702,10 +687,23 @@ def portal_docente(request):
     if es_administradora(request.user) and not hasattr(request.user, "perfil_docente"):
         return redirect("panel")
     docente = get_object_or_404(Docente, user=request.user)
+
+    if request.method == "POST" and request.POST.get("accion") == "evaluar_nivel":
+        al = get_object_or_404(Alumno, pk=request.POST.get("alumno_id"), docente=docente)
+        curso_id = request.POST.get("curso_id")
+        if curso_id and curso_id.isdigit():
+            curso = get_object_or_404(Curso, pk=curso_id, activo=True)
+            al.curso = curso
+            al.save(update_fields=["curso"])
+            AgendaDocente.objects.filter(alumno=al, docente=docente, curso__isnull=True).update(curso=curso)
+            messages.success(request, f"Nivel de {al.nombre_completo} actualizado a {curso.nombre}.")
+        return redirect("portal_docente")
+
     mis_alumnos = docente.alumnos.filter(estado="ACTIVO").select_related("curso")
     mis_clases = ClaseRegistro.objects.filter(docente=docente).select_related("alumno", "curso")[:15]
     mis_nominas = docente.nominas.all()[:12]
     mi_agenda = docente.agenda.filter(fecha__gte=timezone.localdate()).select_related("alumno", "curso")[:25]
+    cursos_disponibles = Curso.objects.filter(activo=True)
     return render(
         request,
         "academia/portal_docente.html",
@@ -715,6 +713,7 @@ def portal_docente(request):
             "mis_clases": mis_clases,
             "mis_nominas": mis_nominas,
             "mi_agenda": mi_agenda,
+            "cursos_disponibles": cursos_disponibles,
         },
     )
 

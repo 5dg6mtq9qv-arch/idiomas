@@ -52,11 +52,8 @@ class AcademiaPlataformaTests(TestCase):
             {
                 "nombres": "Maria",
                 "apellidos": "Pereira",
-                "identificacion": "1799887766",
                 "correo": "maria@test.com",
                 "telefono": "0991234567",
-                "direccion": "Quito",
-                "curso": self.curso.pk,
                 "horas_semanales": 2,
                 "horario_preferido": "Tardes a acordar",
                 "username": "maria.pereira",
@@ -65,9 +62,10 @@ class AcademiaPlataformaTests(TestCase):
             },
         )
         self.assertRedirects(resp, reverse("portal_alumno"))
-        alumno = Alumno.objects.get(identificacion="1799887766")
+        alumno = Alumno.objects.get(correo="maria@test.com")
+        self.assertIsNone(alumno.curso)  # El docente evalúa y asigna el nivel
         self.assertEqual(alumno.docente, docente)
-        self.assertEqual(alumno.cobros.count(), 2)  # mensualidad + matricula
+        self.assertEqual(alumno.cobros.count(), 1)
         self.assertGreaterEqual(AgendaDocente.objects.filter(docente=docente, alumno=alumno).count(), 4)
 
     def test_generar_mes_y_pago_con_factura_pdf(self):

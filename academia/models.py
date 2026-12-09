@@ -187,6 +187,8 @@ class Alumno(models.Model):
     identificacion = models.CharField(
         max_length=20,
         unique=True,
+        null=True,
+        blank=True,
         verbose_name="Cédula / RUC / Pasaporte",
     )
     correo = models.EmailField()

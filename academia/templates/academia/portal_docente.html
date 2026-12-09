@@ -59,12 +59,25 @@
       <div class="card-head"><div><span class="eyebrow">Grupo asignado</span><h2>Mis Alumnos ({{ mis_alumnos|length }})</h2></div></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Alumno</th><th>Curso</th><th>Horario preferido</th></tr></thead>
+          <thead><tr><th>Alumno</th><th>Nivel evaluado</th><th>Horario preferido</th></tr></thead>
           <tbody>
             {% for a in mis_alumnos %}
               <tr>
-                <td><strong>{{ a.nombre_completo }}</strong><br><small style="color:var(--muted);">{{ a.correo }}</small></td>
-                <td>{{ a.curso.nombre|default:"-" }}</td>
+                <td><strong>{{ a.nombre_completo }}</strong><br><small style="color:var(--muted);">{{ a.correo }} {% if a.telefono %}· {{ a.telefono }}{% endif %}</small></td>
+                <td>
+                  <form method="post" style="display:flex;gap:6px;align-items:center;">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="evaluar_nivel">
+                    <input type="hidden" name="alumno_id" value="{{ a.pk }}">
+                    <select name="curso_id" class="campo" style="padding:5px 8px;font-size:12px;width:auto;">
+                      <option value="">Por evaluar</option>
+                      {% for c in cursos_disponibles %}
+                        <option value="{{ c.pk }}" {% if a.curso_id == c.pk %}selected{% endif %}>{{ c.nombre }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-soft btn-sm">Guardar</button>
+                  </form>
+                </td>
                 <td><small>{{ a.horario_preferido }} ({{ a.horas_semanales }}h/sem)</small></td>
               </tr>
             {% empty %}

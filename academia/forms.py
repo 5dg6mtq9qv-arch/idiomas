@@ -33,15 +33,8 @@ def aplicar_estilos(form):
 class RegistroAlumnoForm(forms.Form):
     nombres = forms.CharField(max_length=100, label="Nombres")
     apellidos = forms.CharField(max_length=100, label="Apellidos")
-    identificacion = forms.CharField(max_length=20, label="Cédula / RUC / Pasaporte")
     correo = forms.EmailField(label="Correo electrónico")
-    telefono = forms.CharField(max_length=30, required=False, label="Teléfono / WhatsApp")
-    direccion = forms.CharField(max_length=220, required=False, label="Ciudad / Dirección")
-    curso = forms.ModelChoiceField(
-        queryset=Curso.objects.filter(activo=True),
-        label="Curso / Nivel de portugués",
-        empty_label="Selecciona un nivel",
-    )
+    telefono = forms.CharField(max_length=30, label="Teléfono / WhatsApp")
     horas_semanales = forms.IntegerField(
         min_value=1,
         max_value=12,
@@ -73,12 +66,6 @@ class RegistroAlumnoForm(forms.Form):
             raise ValidationError("Ese nombre de usuario ya está en uso.")
         return username
 
-    def clean_identificacion(self):
-        ident = self.cleaned_data["identificacion"].strip()
-        if Alumno.objects.filter(identificacion=ident).exists():
-            raise ValidationError("Ya existe un alumno registrado con esa identificación.")
-        return ident
-
     def clean(self):
         cleaned = super().clean()
         p1 = cleaned.get("password")
@@ -109,11 +96,9 @@ class RegistroAlumnoForm(forms.Form):
             user=user,
             nombres=data["nombres"],
             apellidos=data["apellidos"],
-            identificacion=data["identificacion"],
             correo=data["correo"],
             telefono=data.get("telefono", ""),
-            direccion=data.get("direccion", ""),
-            curso=data["curso"],
+            curso=None,
             docente=docente_asignado,
             horas_semanales=data.get("horas_semanales") or 2,
             horario_preferido=(data.get("horario_preferido") or "").strip() or "Horario a acordar",
