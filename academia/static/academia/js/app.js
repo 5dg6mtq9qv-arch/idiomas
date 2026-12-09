@@ -28,6 +28,10 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => btn.closest("dialog").close());
   });
 
+  document.querySelectorAll("dialog[data-auto-open='true']").forEach((dialog) => {
+    dialog.showModal();
+  });
+
   document.querySelectorAll(".tabs").forEach((tabBar) => {
     const buttons = tabBar.querySelectorAll("button[data-tab]");
     buttons.forEach((btn) => {

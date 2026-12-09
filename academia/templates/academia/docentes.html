@@ -23,7 +23,7 @@
         <h3 style="margin:0;">{{ d.nombre_completo }}</h3>
         <small style="color:var(--green);font-weight:700;">{{ d.especialidad }}</small>
         <div style="font-size:13px;color:var(--muted);">
-          <div>📧 {{ d.correo }}</div>
+          <div>📧 {{ d.correo|default:"-" }}</div>
           <div>📱 {{ d.telefono|default:"-" }}</div>
           <div>💰 {% if d.modalidad_pago == "POR_HORA" %}${{ d.tarifa_hora|floatformat:2 }} / hora{% else %}${{ d.salario_base|floatformat:2 }} / mes{% endif %}</div>
           <div>🔑 Usuario: <strong>{{ d.user.username|default:"Sin acceso" }}</strong></div>
@@ -38,7 +38,7 @@
   </div>
 </div>
 
-<dialog class="modal" id="modal-docente">
+<dialog class="modal" id="modal-docente" {% if form.errors %}data-auto-open="true"{% endif %}>
   <form method="post">
     {% csrf_token %}
     <div class="modal-head">

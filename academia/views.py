@@ -386,10 +386,15 @@ def editar_alumno(request, pk):
 @admin_required
 def docentes(request):
     form = DocenteRapidoForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        docente = form.save()
-        messages.success(request, f"Docente {docente.nombre_completo} creado. Puedes completar su ficha cuando quieras.")
-        return redirect("docentes")
+    if request.method == "POST":
+        if form.is_valid():
+            docente = form.save()
+            messages.success(
+                request,
+                f"Docente {docente.nombre_completo} creado. Puedes completar su ficha cuando quieras.",
+            )
+            return redirect("docentes")
+        messages.error(request, "No se pudo crear el docente. Revisa los datos ingresados.")
 
     lista = Docente.objects.prefetch_related("alumnos").all()
     return render(request, "academia/docentes.html", {"docentes": lista, "form": form})
