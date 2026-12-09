@@ -1,0 +1,72 @@
+{% extends "academia/base.html" %}
+{% block title %}Facturas{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Comprobantes Fiscales</span>
+      <h1>Facturación</h1>
+      <p>Total facturado vigente: <strong>${{ total_emitido|floatformat:2 }}</strong></p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" data-open-modal="modal-factura">+ Emitir factura</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Número</th>
+            <th>Fecha</th>
+            <th>Razón Social / Alumno</th>
+            <th>RUC / Cédula</th>
+            <th>Concepto</th>
+            <th>Subtotal</th>
+            <th>IVA</th>
+            <th>Total</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in facturas %}
+            <tr>
+              <td><strong>{{ f.numero }}</strong></td>
+              <td>{{ f.fecha_emision|date:"d/m/Y" }}</td>
+              <td>{{ f.razon_social }}</td>
+              <td>{{ f.identificacion_fiscal }}</td>
+              <td>{{ f.concepto }}</td>
+              <td>${{ f.subtotal|floatformat:2 }}</td>
+              <td>${{ f.iva|floatformat:2 }}</td>
+              <td><strong>${{ f.total|floatformat:2 }}</strong></td>
+              <td><span class="status {{ f.estado|lower }}">{{ f.get_estado_display }}</span></td>
+              <td style="display:flex;gap:6px;">
+                <a href="{% url 'descargar_factura_pdf' f.pk %}" class="btn btn-soft btn-sm">PDF</a>
+                {% if f.estado == "EMITIDA" %}
+                  <form method="post" action="{% url 'anular_factura' f.pk %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('¿Anular factura {{ f.numero }}?')">Anular</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="10" class="empty">Aún no se han emitido facturas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<dialog class="modal" id="modal-factura">
+  <form method="post">
+    {% csrf_token %}
+    <div class="modal-head"><div><span class="eyebrow">Nueva factura</span><h2>Emitir Factura</h2></div><button type="button" data-close-modal>×</button></div>
+    <div class="modal-body">{% include "academia/_form_fields.html" %}</div>
+    <div class="modal-actions"><button type="button" class="btn btn-soft" data-close-modal>Cancelar</button><button type="submit" class="btn btn-primary">Emitir factura</button></div>
+  </form>
+</dialog>
+{% endblock %}

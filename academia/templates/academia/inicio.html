@@ -1,0 +1,100 @@
+{% extends "academia/base.html" %}
+{% block title %}Inicio{% endblock %}
+{% block body_class %}public-page{% endblock %}
+{% block content %}
+<div class="public-shell">
+  <header class="public-nav">
+    <a class="brand" href="/">
+      <div class="brand-mark">PT</div>
+      <div>
+        <strong>{{ academia.nombre|default:"Fala Brasil · Academia de Português" }}</strong>
+        <small>Ensino de Português</small>
+      </div>
+    </a>
+    <div style="display:flex;gap:10px;align-items:center;">
+      {% if user.is_authenticated %}
+        <a class="btn btn-primary" href="{% url 'redireccion_rol' %}">Ir a mi portal</a>
+      {% else %}
+        <a class="btn btn-soft" href="{% url 'login' %}">Ingresar</a>
+        <a class="btn btn-primary" href="{% url 'registro' %}">Registrarme</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Curso de Português · Online y Presencial</span>
+      <h1>Habla portugués con <em>fluidez y confianza</em>.</h1>
+      <p>{{ academia.eslogan|default:"Aprende portugués desde cero hasta nivel avanzado con profesores certificados, grupos reducidos y seguimiento personalizado." }}</p>
+      <div style="display:flex;gap:12px;margin-top:26px;flex-wrap:wrap;">
+        <a class="btn btn-primary" href="{% url 'registro' %}">Inscribirme ahora</a>
+        <a class="btn btn-soft" href="#precios">Ver planes y precios</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <h3>¿Por qué estudiar con nosotros?</h3>
+      <ul>
+        <li>Niveles MCER: A1 Iniciante, A2 Básico, B1, B2 y C1.</li>
+        <li>Preparación oficial para examen CELPE-Bras.</li>
+        <li>Portal del alumno con clases, avances, pagos y facturas PDF.</li>
+        <li>Profesores nativos y certificados con seguimiento continuo.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-block" id="precios">
+    <span class="eyebrow">Planes y Niveles</span>
+    <h2>Cursos y Precios</h2>
+    <p style="color:var(--muted);margin-bottom:24px;">Elige el nivel que se adapta a tu objetivo y regístrate en minutos.</p>
+    <div class="cards-grid">
+      {% for curso in cursos %}
+        <article class="course-card {% if curso.destacado %}featured{% endif %}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="status activo">{{ curso.get_nivel_display }}</span>
+            <small style="color:var(--muted);font-weight:700;">{{ curso.get_modalidad_display }}</small>
+          </div>
+          <h3 style="margin:4px 0 0;font-size:21px;">{{ curso.nombre }}</h3>
+          <div class="course-price">
+            ${{ curso.precio_mensual|floatformat:2 }} <small>/ mes</small>
+          </div>
+          {% if curso.precio_matricula > 0 %}
+            <small style="color:var(--muted);">Matrícula única: ${{ curso.precio_matricula|floatformat:2 }}</small>
+          {% else %}
+            <small style="color:var(--green);font-weight:700;">Matrícula gratis</small>
+          {% endif %}
+          <p style="color:var(--muted);font-size:13px;line-height:1.55;margin:4px 0;">
+            {{ curso.descripcion|default:"Clases prácticas de conversación, gramática y cultura brasileña/portuguesa." }}
+          </p>
+          <div style="font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:auto;">
+            <div>⏱ {{ curso.duracion_semanas }} semanas · {{ curso.horas_semana }}h / semana</div>
+            <div>📅 {{ curso.horario_referencia }}</div>
+          </div>
+          <a class="btn {% if curso.destacado %}btn-primary{% else %}btn-soft{% endif %} btn-block" href="{% url 'registro' %}?curso={{ curso.pk }}">
+            Inscribirme en {{ curso.codigo }}
+          </a>
+        </article>
+      {% empty %}
+        <div class="card">No hay cursos publicados todavía.</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section-block two-cols">
+    <div class="card">
+      <span class="eyebrow">01 · Propósito</span>
+      <h2>Misión</h2>
+      <p style="color:var(--muted);line-height:1.7;">{{ academia.mision|default:"Formar hablantes seguros de portugués mediante clases prácticas e inmersión cultural." }}</p>
+    </div>
+    <div class="card">
+      <span class="eyebrow">02 · Horizonte</span>
+      <h2>Visión</h2>
+      <p style="color:var(--muted);line-height:1.7;">{{ academia.vision|default:"Ser la academia referente de enseñanza del portugués en la región." }}</p>
+    </div>
+  </section>
+
+  <footer class="public-footer">
+    <span>© {% now "Y" %} {{ academia.nombre|default:"Fala Brasil · Academia de Português" }}</span>
+    <span>{{ academia.telefono }} {% if academia.correo %}· {{ academia.correo }}{% endif %}</span>
+  </footer>
+</div>
+{% endblock %}

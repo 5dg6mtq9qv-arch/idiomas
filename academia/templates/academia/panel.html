@@ -1,0 +1,180 @@
+{% extends "academia/base.html" %}
+{% block title %}Resumen{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Panel Administrativo · {{ mes_actual }}</span>
+      <h1>Resumen de la Academia</h1>
+      <p>Control de alumnos, docentes, precios, cobros, facturación y balance financiero.</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-soft" href="{% url 'alumnos' %}">Ver Alumnos</a>
+      <a class="btn btn-primary" href="{% url 'pagos' %}">Ir a Cobros y Pagos</a>
+    </div>
+  </div>
+
+  <div class="metric-grid">
+    <div class="metric green">
+      <div class="metric-icon">♙</div>
+      <div>
+        <span>Alumnos activos</span>
+        <strong>{{ alumnos_activos }}</strong>
+        <small>{{ cursos_activos }} cursos publicados</small>
+      </div>
+    </div>
+    <div class="metric gold">
+      <div class="metric-icon">✎</div>
+      <div>
+        <span>Docentes activos</span>
+        <strong>{{ docentes_activos }}</strong>
+        <small>Profesores de portugués</small>
+      </div>
+    </div>
+    <div class="metric blue">
+      <div class="metric-icon">$</div>
+      <div>
+        <span>Ingresos del mes</span>
+        <strong>${{ ingresos_mes|floatformat:2 }}</strong>
+        <small>Balance neto: ${{ balance_mes|floatformat:2 }}</small>
+      </div>
+    </div>
+    <div class="metric coral">
+      <div class="metric-icon">!</div>
+      <div>
+        <span>Cartera por cobrar</span>
+        <strong>${{ total_por_cobrar|floatformat:2 }}</strong>
+        <small>{{ cobros_pendientes|length }} cobros abiertos</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <span class="eyebrow">Cobros pendientes</span>
+          <h2>Cuentas por cobrar</h2>
+        </div>
+        <a href="{% url 'pagos' %}" class="text-link">Ver todos →</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Alumno</th>
+              <th>Concepto</th>
+              <th>Vence</th>
+              <th>Saldo</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in cobros_pendientes %}
+              <tr>
+                <td><a href="{% url 'detalle_alumno' c.alumno.pk %}" class="text-link">{{ c.alumno.nombre_completo }}</a></td>
+                <td>{{ c.descripcion }}</td>
+                <td>{{ c.fecha_vencimiento|date:"d/m/Y" }}</td>
+                <td><strong>${{ c.saldo|floatformat:2 }}</strong></td>
+                <td><span class="status {{ c.estado|lower }}">{{ c.get_estado_display }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="empty">No hay cobros pendientes.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <span class="eyebrow">Facturación reciente</span>
+          <h2>Últimas facturas</h2>
+        </div>
+        <a href="{% url 'facturas' %}" class="text-link">Ver facturas →</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>N.º</th>
+              <th>Cliente</th>
+              <th>Total</th>
+              <th>PDF</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in ultimas_facturas %}
+              <tr>
+                <td><strong>{{ f.numero }}</strong></td>
+                <td>{{ f.razon_social }}</td>
+                <td>${{ f.total|floatformat:2 }}</td>
+                <td><a href="{% url 'descargar_factura_pdf' f.pk %}" class="btn btn-soft btn-sm">PDF</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="empty">Sin facturas emitidas.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-cols">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <span class="eyebrow">Ingresos</span>
+          <h2>Últimos pagos recibidos</h2>
+        </div>
+        <a href="{% url 'pagos' %}" class="text-link">Centro de cobros →</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Alumno</th><th>Fecha</th><th>Método</th><th>Monto</th></tr></thead>
+          <tbody>
+            {% for p in ultimos_pagos %}
+              <tr>
+                <td>{{ p.cobro.alumno.nombre_completo }}</td>
+                <td>{{ p.fecha_pago|date:"d/m/Y" }}</td>
+                <td>{{ p.get_metodo_display }}</td>
+                <td><strong style="color:var(--green);">+${{ p.monto|floatformat:2 }}</strong></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="empty">Aún no se registran pagos.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <span class="eyebrow">Estudiantes</span>
+          <h2>Inscripciones recientes</h2>
+        </div>
+        <a href="{% url 'alumnos' %}" class="text-link">Nómina completa →</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Alumno</th><th>Curso</th><th>Docente</th><th>Estado</th></tr></thead>
+          <tbody>
+            {% for a in ultimos_alumnos %}
+              <tr>
+                <td><a href="{% url 'detalle_alumno' a.pk %}" class="text-link">{{ a.nombre_completo }}</a></td>
+                <td>{{ a.curso.codigo|default:"-" }}</td>
+                <td>{{ a.docente.nombre_completo|default:"Sin asignar" }}</td>
+                <td><span class="status {{ a.estado|lower }}">{{ a.get_estado_display }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="empty">Sin alumnos registrados.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

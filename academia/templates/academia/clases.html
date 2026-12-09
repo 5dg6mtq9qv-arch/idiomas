@@ -1,0 +1,48 @@
+{% extends "academia/base.html" %}
+{% block title %}Clases y Avance{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Seguimiento Académico</span>
+      <h1>Clases y Avance en Portugués</h1>
+      <p>Registra asistencia, tema visto, desempeño y tareas asignadas.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" data-open-modal="modal-clase">+ Registrar clase</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fecha</th><th>Alumno</th><th>Docente</th><th>Tema</th><th>Asistencia</th><th>Desempeño</th><th>Tarea</th></tr></thead>
+        <tbody>
+          {% for cl in clases %}
+            <tr>
+              <td>{{ cl.fecha|date:"d/m/Y" }}</td>
+              <td><strong>{{ cl.alumno.nombre_completo }}</strong></td>
+              <td>{{ cl.docente.nombre_completo|default:"-" }}</td>
+              <td>{{ cl.tema }}</td>
+              <td><span class="status {{ cl.asistencia|lower }}">{{ cl.get_asistencia_display }}</span></td>
+              <td>{{ cl.desempeno }}/5 ★</td>
+              <td>{{ cl.tarea|default:"-" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="empty">Aún no hay clases registradas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<dialog class="modal" id="modal-clase">
+  <form method="post">
+    {% csrf_token %}
+    <div class="modal-head"><div><span class="eyebrow">Sesión</span><h2>Registrar Clase</h2></div><button type="button" data-close-modal>×</button></div>
+    <div class="modal-body">{% include "academia/_form_fields.html" %}</div>
+    <div class="modal-actions"><button type="button" class="btn btn-soft" data-close-modal>Cancelar</button><button type="submit" class="btn btn-primary">Guardar clase</button></div>
+  </form>
+</dialog>
+{% endblock %}

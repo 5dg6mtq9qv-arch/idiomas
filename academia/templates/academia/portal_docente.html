@@ -1,0 +1,81 @@
+{% extends "academia/base.html" %}
+{% block title %}Portal Docente{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Portal del Docente</span>
+      <h1>Olá, Prof. {{ docente.nombres }}!</h1>
+      <p>{{ docente.especialidad }} · {{ docente.get_nivel_certificado_display }}</p>
+    </div>
+    <div class="header-actions">
+      <a href="{% url 'clases' %}" class="btn btn-primary">+ Registrar clase</a>
+    </div>
+  </div>
+
+  <div class="two-cols">
+    <div class="card">
+      <div class="card-head"><div><span class="eyebrow">Grupo asignado</span><h2>Mis Alumnos ({{ mis_alumnos|length }})</h2></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Alumno</th><th>Curso</th><th>Correo</th></tr></thead>
+          <tbody>
+            {% for a in mis_alumnos %}
+              <tr>
+                <td><strong>{{ a.nombre_completo }}</strong></td>
+                <td>{{ a.curso.nombre|default:"-" }}</td>
+                <td>{{ a.correo }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="empty">No tienes alumnos asignados aún.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div><span class="eyebrow">Remuneración</span><h2>Mis Pagos / Nómina</h2></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mes</th><th>Horas</th><th>Total</th><th>Estado</th></tr></thead>
+          <tbody>
+            {% for n in mis_nominas %}
+              <tr>
+                <td><strong>{{ n.mes }}</strong></td>
+                <td>{{ n.horas_dictadas }}</td>
+                <td>${{ n.total_pagar|floatformat:2 }}</td>
+                <td><span class="status {{ n.estado|lower }}">{{ n.get_estado_display }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="empty">Sin registros de nómina todavía.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><span class="eyebrow">Historial</span><h2>Últimas clases registradas</h2></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fecha</th><th>Alumno</th><th>Tema</th><th>Asistencia</th><th>Desempeño</th></tr></thead>
+        <tbody>
+          {% for cl in mis_clases %}
+            <tr>
+              <td>{{ cl.fecha|date:"d/m/Y" }}</td>
+              <td>{{ cl.alumno.nombre_completo }}</td>
+              <td>{{ cl.tema }}</td>
+              <td><span class="status {{ cl.asistencia|lower }}">{{ cl.get_asistencia_display }}</span></td>
+              <td>{{ cl.desempeno }}/5 ★</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="empty">Aún no has registrado clases.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

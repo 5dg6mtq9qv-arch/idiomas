@@ -1,0 +1,52 @@
+{% extends "academia/base.html" %}
+{% block title %}Cursos y Precios{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Catálogo Académico</span>
+      <h1>Cursos y Precios</h1>
+      <p>Define los niveles de portugués, modalidades, horarios y tarifas mensuales.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" data-open-modal="modal-curso">+ Nuevo curso / precio</button>
+    </div>
+  </div>
+
+  <div class="cards-grid">
+    {% for c in cursos %}
+      <article class="course-card {% if c.destacado %}featured{% endif %}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="status {% if c.activo %}activo{% else %}retirado{% endif %}">{{ c.codigo }} · {{ c.get_nivel_display }}</span>
+          <small style="color:var(--muted);">{{ c.get_modalidad_display }}</small>
+        </div>
+        <h3 style="margin:0;">{{ c.nombre }}</h3>
+        <div class="course-price">${{ c.precio_mensual|floatformat:2 }} <small>/ mes</small></div>
+        <small style="color:var(--muted);">Matrícula: ${{ c.precio_matricula|floatformat:2 }} · {{ c.duracion_semanas }} sem · {{ c.horas_semana }}h/sem</small>
+        <p style="color:var(--muted);font-size:13px;">{{ c.descripcion|default:"Sin descripción." }}</p>
+        <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px;">
+          <small style="color:var(--muted);">{{ c.alumnos.count }} alumnos</small>
+          <a href="{% url 'editar_curso' c.pk %}" class="btn btn-soft btn-sm">Editar precio</a>
+        </div>
+      </article>
+    {% empty %}
+      <div class="card">No hay cursos registrados todavía.</div>
+    {% endfor %}
+  </div>
+</div>
+
+<dialog class="modal" id="modal-curso">
+  <form method="post">
+    {% csrf_token %}
+    <div class="modal-head">
+      <div><span class="eyebrow">Nuevo plan</span><h2>Crear Curso / Precio</h2></div>
+      <button type="button" data-close-modal>×</button>
+    </div>
+    <div class="modal-body">{% include "academia/_form_fields.html" %}</div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-soft" data-close-modal>Cancelar</button>
+      <button type="submit" class="btn btn-primary">Guardar curso</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

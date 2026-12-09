@@ -1,0 +1,21 @@
+{% extends "academia/base.html" %}
+{% block title %}Registro de Alumno{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block content %}
+<div class="login-shell">
+  <div class="login-card wide">
+    <span class="eyebrow">Inscripción Online</span>
+    <h1>Regístrate como Alumno</h1>
+    <p style="color:var(--muted);margin-bottom:20px;">Crea tu cuenta para acceder a tu portal de clases, pagos y facturación.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% include "academia/_form_fields.html" %}
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:20px;">Crear mi cuenta e inscribirme</button>
+    </form>
+    <p style="margin-top:18px;font-size:13px;color:var(--muted);text-align:center;">
+      ¿Ya tienes cuenta? <a href="{% url 'login' %}" class="text-link">Ingresar</a> ·
+      <a href="{% url 'inicio' %}" class="text-link">Volver al inicio</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

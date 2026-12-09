@@ -1,0 +1,66 @@
+{% extends "academia/base.html" %}
+{% block title %}Finanzas y Gastos{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Contabilidad</span>
+      <h1>Finanzas y Gastos</h1>
+      <p>Control de ingresos por alumnos, nómina docente y egresos operativos.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" data-open-modal="modal-gasto">+ Registrar gasto</button>
+    </div>
+  </div>
+
+  <div class="metric-grid">
+    <div class="metric green">
+      <div class="metric-icon">+</div>
+      <div><span>Ingresos del mes</span><strong>${{ ingresos_mes|floatformat:2 }}</strong><small>Acumulado: ${{ ingresos_totales|floatformat:2 }}</small></div>
+    </div>
+    <div class="metric coral">
+      <div class="metric-icon">-</div>
+      <div><span>Gastos del mes</span><strong>${{ gastos_mes|floatformat:2 }}</strong><small>Acumulado: ${{ gastos_totales|floatformat:2 }}</small></div>
+    </div>
+    <div class="metric blue">
+      <div class="metric-icon">=</div>
+      <div><span>Balance neto total</span><strong>${{ balance_total|floatformat:2 }}</strong><small>Ingresos - Gastos</small></div>
+    </div>
+    <div class="metric gold">
+      <div class="metric-icon">▤</div>
+      <div><span>Gastos registrados</span><strong>{{ gastos|length }}</strong><small>Últimos movimientos</small></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div><span class="eyebrow">Egresos</span><h2>Historial de Gastos</h2></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fecha</th><th>Categoría</th><th>Concepto</th><th>Comprobante</th><th>Monto</th></tr></thead>
+        <tbody>
+          {% for g in gastos %}
+            <tr>
+              <td>{{ g.fecha|date:"d/m/Y" }}</td>
+              <td><span class="status">{{ g.get_categoria_display }}</span></td>
+              <td>{{ g.concepto }}</td>
+              <td>{{ g.comprobante|default:"-" }}</td>
+              <td><strong style="color:var(--coral);">-${{ g.monto|floatformat:2 }}</strong></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="empty">No hay gastos registrados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<dialog class="modal" id="modal-gasto">
+  <form method="post">
+    {% csrf_token %}
+    <div class="modal-head"><div><span class="eyebrow">Egreso</span><h2>Registrar Gasto</h2></div><button type="button" data-close-modal>×</button></div>
+    <div class="modal-body">{% include "academia/_form_fields.html" %}</div>
+    <div class="modal-actions"><button type="button" class="btn btn-soft" data-close-modal>Cancelar</button><button type="submit" class="btn btn-primary">Guardar gasto</button></div>
+  </form>
+</dialog>
+{% endblock %}

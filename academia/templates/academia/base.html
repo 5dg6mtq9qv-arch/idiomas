@@ -1,0 +1,82 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Portal{% endblock %} · {{ academia.nombre|default:"Fala Brasil · Academia de Português" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'academia/css/app.css' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% if user.is_authenticated and not hide_sidebar %}
+  <button class="mobile-menu" data-menu aria-label="Abrir menú">☰</button>
+  <aside class="sidebar" id="sidebar">
+    <a href="{% url 'redireccion_rol' %}" class="brand">
+      <div class="brand-mark">PT</div>
+      <div>
+        <strong>{{ academia.nombre|default:"Fala Brasil" }}</strong>
+        <small>Ensino de Português</small>
+      </div>
+    </a>
+    <nav>
+      {% if es_administradora %}
+        <span class="nav-label">Academia</span>
+        <a href="{% url 'panel' %}" class="{% if request.resolver_match.url_name == 'panel' %}active{% endif %}"><i>⌂</i> Resumen</a>
+        <a href="{% url 'precios' %}" class="{% if request.resolver_match.url_name == 'precios' or request.resolver_match.url_name == 'editar_curso' %}active{% endif %}"><i>✦</i> Cursos y Precios</a>
+        <a href="{% url 'alumnos' %}" class="{% if request.resolver_match.url_name == 'alumnos' or request.resolver_match.url_name == 'detalle_alumno' %}active{% endif %}"><i>♙</i> Alumnos</a>
+        <a href="{% url 'docentes' %}" class="{% if request.resolver_match.url_name == 'docentes' %}active{% endif %}"><i>✎</i> Docentes</a>
+        <a href="{% url 'clases' %}" class="{% if request.resolver_match.url_name == 'clases' %}active{% endif %}"><i>▣</i> Clases y Avance</a>
+        <span class="nav-label">Facturación y Caja</span>
+        <a href="{% url 'pagos' %}" class="{% if request.resolver_match.url_name == 'pagos' %}active{% endif %}"><i>$</i> Cobros y Nómina</a>
+        <a href="{% url 'facturas' %}" class="{% if request.resolver_match.url_name == 'facturas' %}active{% endif %}"><i>▤</i> Facturas</a>
+        <a href="{% url 'finanzas' %}" class="{% if request.resolver_match.url_name == 'finanzas' %}active{% endif %}"><i>↗</i> Finanzas y Gastos</a>
+      {% elif es_docente %}
+        <span class="nav-label">Portal Docente</span>
+        <a href="{% url 'portal_docente' %}" class="{% if request.resolver_match.url_name == 'portal_docente' %}active{% endif %}"><i>⌂</i> Mi Panel</a>
+        <a href="{% url 'clases' %}" class="{% if request.resolver_match.url_name == 'clases' %}active{% endif %}"><i>▣</i> Registrar Clases</a>
+      {% elif es_alumno %}
+        <span class="nav-label">Portal del Alumno</span>
+        <a href="{% url 'portal_alumno' %}" class="{% if request.resolver_match.url_name == 'portal_alumno' %}active{% endif %}"><i>⌂</i> Mi Curso y Pagos</a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-footer">
+      <a href="{% url 'inicio' %}"><i>★</i> Ver sitio público</a>
+      {% if es_administradora %}
+        <a href="/admin/" target="_blank"><i>⚙</i> Admin Django</a>
+      {% endif %}
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit"><i>↪</i> Cerrar sesión</button>
+      </form>
+      <div class="user-chip">
+        <span>{{ user.username|slice:":1"|upper }}</span>
+        <div>
+          <strong>{{ user.get_full_name|default:user.username }}</strong>
+          <small>{% if es_administradora %}Administración{% elif es_docente %}Docente{% else %}Alumno{% endif %}</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+{% endif %}
+
+  <main class="{% if user.is_authenticated and not hide_sidebar %}app-main{% endif %}">
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="message {{ message.tags }}">
+            <span>{{ message }}</span>
+            <button type="button" aria-label="Cerrar">×</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{% static 'academia/js/app.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

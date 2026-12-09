@@ -1,0 +1,55 @@
+{% extends "academia/base.html" %}
+{% block title %}Docentes{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Equipo Académico</span>
+      <h1>Profesores de Portugués</h1>
+      <p>Registra docentes, credenciales de acceso al portal y esquema de remuneración.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" data-open-modal="modal-docente">+ Nuevo docente</button>
+    </div>
+  </div>
+
+  <div class="cards-grid">
+    {% for d in docentes %}
+      <article class="course-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="status {% if d.activo %}activo{% else %}retirado{% endif %}">{{ d.get_nivel_certificado_display }}</span>
+          <small style="color:var(--muted);">{{ d.alumnos.count }} alumnos</small>
+        </div>
+        <h3 style="margin:0;">{{ d.nombre_completo }}</h3>
+        <small style="color:var(--green);font-weight:700;">{{ d.especialidad }}</small>
+        <div style="font-size:13px;color:var(--muted);">
+          <div>📧 {{ d.correo }}</div>
+          <div>📱 {{ d.telefono|default:"-" }}</div>
+          <div>💰 {% if d.modalidad_pago == "POR_HORA" %}${{ d.tarifa_hora|floatformat:2 }} / hora{% else %}${{ d.salario_base|floatformat:2 }} / mes{% endif %}</div>
+          <div>🔑 Usuario: <strong>{{ d.user.username|default:"Sin acceso" }}</strong></div>
+        </div>
+        <div style="margin-top:auto;display:flex;justify-content:flex-end;border-top:1px solid var(--line);padding-top:12px;">
+          <a href="{% url 'editar_docente' d.pk %}" class="btn btn-soft btn-sm">Editar / Acceso</a>
+        </div>
+      </article>
+    {% empty %}
+      <div class="card">No hay docentes registrados todavía.</div>
+    {% endfor %}
+  </div>
+</div>
+
+<dialog class="modal" id="modal-docente">
+  <form method="post">
+    {% csrf_token %}
+    <div class="modal-head">
+      <div><span class="eyebrow">Profesor</span><h2>Registrar Docente</h2></div>
+      <button type="button" data-close-modal>×</button>
+    </div>
+    <div class="modal-body">{% include "academia/_form_fields.html" %}</div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-soft" data-close-modal>Cancelar</button>
+      <button type="submit" class="btn btn-primary">Guardar docente</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

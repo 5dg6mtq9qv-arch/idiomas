@@ -1,0 +1,122 @@
+{% extends "academia/base.html" %}
+{% block title %}{{ alumno.nombre_completo }}{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <a href="{% url 'alumnos' %}" class="text-link" style="display:inline-block;margin-bottom:14px;">← Volver a Alumnos</a>
+
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Expediente del Alumno · {{ alumno.identificacion }}</span>
+      <h1>{{ alumno.nombre_completo }}</h1>
+      <p>{{ alumno.correo }} {% if alumno.telefono %}· {{ alumno.telefono }}{% endif %}</p>
+    </div>
+    <div class="header-actions">
+      <span class="status {{ alumno.estado|lower }}" style="align-self:center;">{{ alumno.get_estado_display }}</span>
+      <a href="{% url 'editar_alumno' alumno.pk %}" class="btn btn-primary">Editar ficha</a>
+    </div>
+  </div>
+
+  <div class="metric-grid three">
+    <div class="metric green">
+      <div class="metric-icon">✦</div>
+      <div>
+        <span>Curso asignado</span>
+        <strong style="font-size:18px;">{{ alumno.curso.nombre|default:"Sin curso" }}</strong>
+        <small>Docente: {{ alumno.docente.nombre_completo|default:"Sin asignar" }}</small>
+      </div>
+    </div>
+    <div class="metric gold">
+      <div class="metric-icon">$</div>
+      <div>
+        <span>Mensualidad vigente</span>
+        <strong>${{ alumno.cuota_mensual|floatformat:2 }}</strong>
+        <small>Vence día {{ alumno.dia_vencimiento }} de cada mes</small>
+      </div>
+    </div>
+    <div class="metric coral">
+      <div class="metric-icon">!</div>
+      <div>
+        <span>Saldo pendiente</span>
+        <strong>${{ saldo_total|floatformat:2 }}</strong>
+        <small>{{ facturas|length }} facturas emitidas</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-cols">
+    <div class="card">
+      <div class="card-head">
+        <div><span class="eyebrow">Estado de cuenta</span><h2>Cobros y Mensualidades</h2></div>
+        <a href="{% url 'pagos' %}" class="text-link">Ir a Cobros →</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Descripción</th><th>Total</th><th>Pagado</th><th>Saldo</th><th>Estado</th></tr></thead>
+          <tbody>
+            {% for c in cobros %}
+              <tr>
+                <td>{{ c.descripcion }}</td>
+                <td>${{ c.total_a_pagar|floatformat:2 }}</td>
+                <td>${{ c.total_pagado|floatformat:2 }}</td>
+                <td><strong>${{ c.saldo|floatformat:2 }}</strong></td>
+                <td><span class="status {{ c.estado|lower }}">{{ c.get_estado_display }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="empty">Sin cobros registrados.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div><span class="eyebrow">Comprobantes</span><h2>Facturas</h2></div>
+        <a href="{% url 'facturas' %}" class="text-link">Ver todas →</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Número</th><th>Fecha</th><th>Total</th><th>Estado</th><th>PDF</th></tr></thead>
+          <tbody>
+            {% for f in facturas %}
+              <tr>
+                <td><strong>{{ f.numero }}</strong></td>
+                <td>{{ f.fecha_emision|date:"d/m/Y" }}</td>
+                <td>${{ f.total|floatformat:2 }}</td>
+                <td><span class="status {{ f.estado|lower }}">{{ f.get_estado_display }}</span></td>
+                <td><a href="{% url 'descargar_factura_pdf' f.pk %}" class="btn btn-soft btn-sm">PDF</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="empty">Sin facturas emitidas.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div><span class="eyebrow">Historial académico</span><h2>Clases y Avance en Portugués</h2></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fecha</th><th>Tema</th><th>Docente</th><th>Asistencia</th><th>Desempeño</th></tr></thead>
+        <tbody>
+          {% for cl in clases %}
+            <tr>
+              <td>{{ cl.fecha|date:"d/m/Y" }}</td>
+              <td>{{ cl.tema }}</td>
+              <td>{{ cl.docente.nombre_completo|default:"-" }}</td>
+              <td><span class="status {{ cl.asistencia|lower }}">{{ cl.get_asistencia_display }}</span></td>
+              <td>{{ cl.desempeno }}/5 ★</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="empty">Sin clases registradas todavía.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

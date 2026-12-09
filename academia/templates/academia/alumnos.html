@@ -1,0 +1,82 @@
+{% extends "academia/base.html" %}
+{% block title %}Alumnos{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Estudiantes</span>
+      <h1>Nómina de Alumnos</h1>
+      <p>Gestiona inscripciones, curso asignado, docente y tarifa mensual.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" data-open-modal="modal-alumno">+ Registrar alumno</button>
+    </div>
+  </div>
+
+  <form method="get" class="toolbar">
+    <input type="search" name="q" value="{{ q }}" class="search-input" placeholder="Buscar por nombre, cédula/RUC o correo...">
+    <select name="estado" class="campo" style="width:180px;">
+      <option value="">Todos los estados</option>
+      <option value="ACTIVO" {% if estado == "ACTIVO" %}selected{% endif %}>Activo</option>
+      <option value="PAUSADO" {% if estado == "PAUSADO" %}selected{% endif %}>Pausado</option>
+      <option value="EGRESADO" {% if estado == "EGRESADO" %}selected{% endif %}>Egresado</option>
+      <option value="RETIRADO" {% if estado == "RETIRADO" %}selected{% endif %}>Retirado</option>
+    </select>
+    <button type="submit" class="btn btn-soft">Filtrar</button>
+  </form>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Alumno</th>
+            <th>Identificación</th>
+            <th>Curso</th>
+            <th>Docente</th>
+            <th>Mensualidad</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in alumnos %}
+            <tr>
+              <td>
+                <strong><a href="{% url 'detalle_alumno' a.pk %}" class="text-link">{{ a.nombre_completo }}</a></strong><br>
+                <small style="color:var(--muted);">{{ a.correo }}</small>
+              </td>
+              <td>{{ a.identificacion }}</td>
+              <td>{{ a.curso.nombre|default:"Sin curso" }}</td>
+              <td>{{ a.docente.nombre_completo|default:"Sin asignar" }}</td>
+              <td><strong>${{ a.cuota_mensual|floatformat:2 }}</strong></td>
+              <td><span class="status {{ a.estado|lower }}">{{ a.get_estado_display }}</span></td>
+              <td>
+                <a href="{% url 'detalle_alumno' a.pk %}" class="btn btn-soft btn-sm">Ver ficha</a>
+                <a href="{% url 'editar_alumno' a.pk %}" class="btn btn-soft btn-sm">Editar</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="empty">No se encontraron alumnos.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<dialog class="modal" id="modal-alumno">
+  <form method="post">
+    {% csrf_token %}
+    <div class="modal-head">
+      <div><span class="eyebrow">Nuevo estudiante</span><h2>Registrar Alumno</h2></div>
+      <button type="button" data-close-modal>×</button>
+    </div>
+    <div class="modal-body">{% include "academia/_form_fields.html" %}</div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-soft" data-close-modal>Cancelar</button>
+      <button type="submit" class="btn btn-primary">Guardar alumno</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
