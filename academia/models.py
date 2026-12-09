@@ -125,9 +125,9 @@ class Docente(models.Model):
         related_name="perfil_docente",
     )
     nombres = models.CharField(max_length=100)
-    apellidos = models.CharField(max_length=100)
-    identificacion = models.CharField(max_length=20, unique=True)
-    correo = models.EmailField()
+    apellidos = models.CharField(max_length=100, blank=True)
+    identificacion = models.CharField(max_length=20, unique=True, null=True, blank=True)
+    correo = models.EmailField(blank=True)
     telefono = models.CharField(max_length=30, blank=True)
     especialidad = models.CharField(
         max_length=150,

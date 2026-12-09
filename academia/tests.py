@@ -137,3 +137,16 @@ class AcademiaPlataformaTests(TestCase):
         self.assertEqual(nom.total_pagar, Decimal("550.00"))
         self.assertIsNotNone(nom.gasto_asociado)
         self.assertEqual(GastoAcademia.objects.filter(categoria="NOMINA").count(), 1)
+
+    def test_crear_docente_rapido_solo_usuario_y_contrasenia(self):
+        self.client.force_login(self.admin)
+        resp = self.client.post(
+            reverse("docentes"),
+            {
+                "username": "profe.nuevo",
+                "password": "clave123",
+            },
+        )
+        self.assertRedirects(resp, reverse("docentes"))
+        doc = Docente.objects.get(user__username="profe.nuevo")
+        self.assertEqual(doc.nombres, "profe.nuevo")

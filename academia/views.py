@@ -18,6 +18,7 @@ from .forms import (
     CobroForm,
     CursoForm,
     DocenteForm,
+    DocenteRapidoForm,
     FacturaForm,
     GastoAcademiaForm,
     NominaDocenteForm,
@@ -384,10 +385,10 @@ def editar_alumno(request, pk):
 
 @admin_required
 def docentes(request):
-    form = DocenteForm(request.POST or None)
+    form = DocenteRapidoForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         docente = form.save()
-        messages.success(request, f"Docente {docente.nombre_completo} guardado.")
+        messages.success(request, f"Docente {docente.nombre_completo} creado. Puedes completar su ficha cuando quieras.")
         return redirect("docentes")
 
     lista = Docente.objects.prefetch_related("alumnos").all()

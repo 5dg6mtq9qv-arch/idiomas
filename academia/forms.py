@@ -205,6 +205,43 @@ class AlumnoForm(forms.ModelForm):
         return alumno
 
 
+class DocenteRapidoForm(forms.Form):
+    nombres = forms.CharField(
+        max_length=100,
+        required=False,
+        label="Nombre del docente (opcional)",
+        widget=forms.TextInput(attrs={"placeholder": "Si se deja vacío usa el usuario"}),
+    )
+    username = forms.CharField(max_length=150, label="Usuario de acceso")
+    password = forms.CharField(
+        widget=forms.PasswordInput,
+        min_length=4,
+        label="Contraseña",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        aplicar_estilos(self)
+
+    def clean_username(self):
+        username = self.cleaned_data["username"].strip()
+        if User.objects.filter(username__iexact=username).exists():
+            raise ValidationError("Ese nombre de usuario ya está en uso.")
+        return username
+
+    def save(self):
+        username = self.cleaned_data["username"].strip()
+        nombre = (self.cleaned_data.get("nombres") or "").strip() or username
+        user = User.objects.create_user(
+            username=username,
+            password=self.cleaned_data["password"],
+            first_name=nombre,
+        )
+        grupo, _ = Group.objects.get_or_create(name=GRUPO_DOCENTE)
+        user.groups.add(grupo)
+        return Docente.objects.create(user=user, nombres=nombre)
+
+
 class DocenteForm(forms.ModelForm):
     username = forms.CharField(max_length=150, required=False, label="Usuario de acceso")
     password = forms.CharField(
@@ -249,8 +286,8 @@ class DocenteForm(forms.ModelForm):
                 qs = qs.exclude(pk=current_user.pk)
             if qs.exists():
                 self.add_error("username", "Ese nombre de usuario ya está en uso.")
-            if not current_user and len(password) < 6:
-                self.add_error("password", "Define una contraseña de al menos 6 caracteres.")
+            if not current_user and len(password) < 4:
+                self.add_error("password", "Define una contraseña de al menos 4 caracteres.")
         return cleaned
 
     def save(self, commit=True):
