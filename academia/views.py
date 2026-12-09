@@ -394,7 +394,10 @@ def docentes(request):
                 f"Docente {docente.nombre_completo} creado. Puedes completar su ficha cuando quieras.",
             )
             return redirect("docentes")
-        messages.error(request, "No se pudo crear el docente. Revisa los datos ingresados.")
+        detalle = "; ".join(
+            f"{campo}: {', '.join(errs)}" for campo, errs in form.errors.items()
+        )
+        messages.error(request, f"No se pudo crear el docente ({detalle}).")
 
     lista = Docente.objects.prefetch_related("alumnos").all()
     return render(request, "academia/docentes.html", {"docentes": lista, "form": form})

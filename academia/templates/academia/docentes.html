@@ -52,4 +52,7 @@
     </div>
   </form>
 </dialog>
+{% if form.errors %}
+  <script>document.getElementById("modal-docente")?.showModal();</script>
+{% endif %}
 {% endblock %}
