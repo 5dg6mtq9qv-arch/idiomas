@@ -8,7 +8,7 @@ from django.utils import timezone
 
 
 class Academia(models.Model):
-    nombre = models.CharField(max_length=150, default="Fala Brasil · Academia de Português")
+    nombre = models.CharField(max_length=150, default="Jeito Brasileiro · Academia de Português")
     eslogan = models.CharField(
         max_length=220,
         default="Aprende portugués con fluidez, cultura y profesores nativos.",

@@ -21,7 +21,7 @@ from academia.roles import GRUPO_ADMIN
 
 class AcademiaPlataformaTests(TestCase):
     def setUp(self):
-        self.academia = Academia.objects.create(nombre="Fala Brasil", iva_porcentaje=Decimal("0.00"))
+        self.academia = Academia.objects.create(nombre="Jeito Brasileiro", iva_porcentaje=Decimal("0.00"))
         self.curso = Curso.objects.create(
             codigo="PT-A1",
             nombre="Português A1",

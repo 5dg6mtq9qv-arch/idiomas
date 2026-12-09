@@ -26,7 +26,7 @@ def generar_factura_pdf(factura, academia):
     # Encabezado academia
     pdf.setFillColor(colors.white)
     pdf.setFont("Helvetica-Bold", 15)
-    nombre_academia = academia.nombre if academia else "Fala Brasil · Academia de Português"
+    nombre_academia = academia.nombre if academia else "Jeito Brasileiro · Academia de Português"
     pdf.drawString(20 * mm, height - 12 * mm, nombre_academia)
 
     pdf.setFillColor(colors.HexColor("#183029"))

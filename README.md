@@ -1,4 +1,4 @@
-# Fala Brasil · Academia de Português
+# Jeito Brasileiro · Academia de Português
 
 Plataforma web en Django para la gestión integral de una academia de enseñanza de portugués.
 

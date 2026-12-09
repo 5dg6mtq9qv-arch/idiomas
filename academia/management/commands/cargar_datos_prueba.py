@@ -28,7 +28,7 @@ class Command(BaseCommand):
         academia, _ = Academia.objects.get_or_create(
             pk=1,
             defaults={
-                "nombre": "Fala Brasil · Academia de Português",
+                "nombre": "Jeito Brasileiro · Academia de Português",
                 "ruc": "1793214560001",
                 "direccion": "Av. República E7-123 y Diego de Almagro, Quito",
                 "telefono": "+593 99 456 7890",
