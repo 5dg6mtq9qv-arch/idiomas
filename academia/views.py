@@ -182,8 +182,20 @@ def _generar_agenda_alumno(alumno, semanas=4):
 
 
 def inicio(request):
+    return render(request, "academia/inicio.html")
+
+
+def como_funciona(request):
+    return render(request, "academia/como_funciona.html")
+
+
+def cursos_publicos(request):
     cursos = Curso.objects.filter(activo=True)
-    return render(request, "academia/inicio.html", {"cursos": cursos})
+    return render(request, "academia/cursos_publicos.html", {"cursos": cursos})
+
+
+def sobre_nosotros(request):
+    return render(request, "academia/sobre_nosotros.html")
 
 
 def registro(request):

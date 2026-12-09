@@ -36,9 +36,16 @@ class AcademiaPlataformaTests(TestCase):
     def test_landing_publica_muestra_cursos_y_precios(self):
         resp = self.client.get(reverse("inicio"))
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "Português A1")
-        self.assertContains(resp, "6,00")
-        self.assertContains(resp, "Horario a acordar")
+        self.assertContains(resp, "Jeito Brasileiro")
+        self.assertContains(resp, "$6 por hora")
+
+        resp_cursos = self.client.get(reverse("cursos_publicos"))
+        self.assertEqual(resp_cursos.status_code, 200)
+        self.assertContains(resp_cursos, "Português A1")
+        self.assertContains(resp_cursos, "6,00")
+
+        self.assertEqual(self.client.get(reverse("como_funciona")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("sobre_nosotros")).status_code, 200)
 
     def test_registro_publico_alumno_crea_cuenta_cobros_y_agenda_docente(self):
         docente = Docente.objects.create(

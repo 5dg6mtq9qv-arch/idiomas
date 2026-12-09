@@ -1,0 +1,37 @@
+{% extends "academia/_public_layout.html" %}
+{% block title %}Cursos{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <span class="eyebrow">Programas de portugués</span>
+    <h1 class="section-title">Cursos y Niveles</h1>
+    <p class="section-sub">Todos nuestros cursos en línea tienen tarifa de <strong>$6,00 por hora</strong> y <strong>horario a acordar</strong>. Tu docente confirmará tu nivel ideal tras la evaluación inicial.</p>
+
+    <div class="grid-3">
+      {% for curso in cursos %}
+        <article class="course-card {% if curso.destacado %}featured{% endif %}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="level-pill">{{ curso.get_nivel_display }}</span>
+            <small style="color:var(--muted);font-weight:700;">{{ curso.get_modalidad_display }}</small>
+          </div>
+          <h3 style="margin:4px 0 0;">{{ curso.nombre }}</h3>
+          <div class="course-price">${{ curso.precio_hora|floatformat:2 }} <small>/ hora en línea</small></div>
+          <small style="color:var(--green);font-weight:700;">
+            Ref. {{ curso.horas_semana }}h/sem (${{ curso.precio_mensual|floatformat:2 }}/mes) · {% if curso.precio_matricula > 0 %}Matrícula ${{ curso.precio_matricula|floatformat:2 }}{% else %}Matrícula gratis{% endif %}
+          </small>
+          <p style="color:var(--muted);font-size:13.5px;margin:4px 0;">{{ curso.descripcion }}</p>
+          <div style="font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:auto;">
+            <div>⏱ {{ curso.duracion_semanas }} semanas sugeridas</div>
+            <div>📅 {{ curso.horario_referencia }}</div>
+          </div>
+          <a class="btn {% if curso.destacado %}btn-primary{% else %}btn-outline{% endif %}" style="width:100%;" href="{% url 'registro' %}">
+            Registrarme ahora
+          </a>
+        </article>
+      {% empty %}
+        <div class="card">No hay cursos publicados todavía.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

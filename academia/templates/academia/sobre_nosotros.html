@@ -1,0 +1,43 @@
+{% extends "academia/_public_layout.html" %}
+{% block title %}Sobre nosotros{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <span class="eyebrow">Sobre Jeito Brasileiro</span>
+    <h1 class="section-title">Nuestra esencia y preguntas frecuentes</h1>
+    <p class="section-sub">Aprende portugués con cercanía, cultura viva y horarios pensados para tu vida real.</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <span class="eyebrow">Misión</span>
+        <h3>Aprender con calidez y método</h3>
+        <p>{{ academia.mision|default:"Formar hablantes seguros de portugués mediante clases prácticas, acompañamiento personalizado e inmersión en la cultura lusófona." }}</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">Visión</span>
+        <h3>Conectarte con Brasil y Portugal</h3>
+        <p>{{ academia.vision|default:"Ser la academia referente de enseñanza del portugués en la región, conectando estudiantes con oportunidades académicas y profesionales en Brasil y Portugal." }}</p>
+      </div>
+    </div>
+
+    <div class="faq-grid">
+      <details open>
+        <summary>¿Cómo se asigna mi nivel de portugués?</summary>
+        <p>No tienes que adivinar tu nivel al registrarte: en tu primera clase tu docente evalúa tu comprensión y conversación para ubicarte en el nivel adecuado.</p>
+      </details>
+      <details>
+        <summary>¿Cómo funciona el horario a acordar?</summary>
+        <p>Al registrarte indicas tu disponibilidad preferida. El sistema asigna tu docente y genera su agenda inicial para confirmar juntos tus días y horas.</p>
+      </details>
+      <details>
+        <summary>¿Puedo descargar mis facturas desde el portal?</summary>
+        <p>Sí. Cada pago registrado puede emitir su factura secuencial con descarga directa en PDF desde tu portal de alumno.</p>
+      </details>
+    </div>
+
+    <div style="margin-top:28px;">
+      <a href="{% url 'registro' %}" class="btn btn-primary">Quiero empezar hoy &gt;</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

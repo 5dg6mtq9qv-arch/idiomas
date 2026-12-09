@@ -1,0 +1,63 @@
+{% extends "academia/_public_layout.html" %}
+{% block title %}Cómo funciona{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <span class="eyebrow">Así funciona</span>
+    <h1 class="section-title">Aprender portugués puede sentirse natural</h1>
+    <p class="section-sub">Sin horarios rígidos: acuerdas tus horas en línea a $6,00/h, tu docente evalúa tu nivel y el sistema genera su agenda automáticamente.</p>
+
+    <div class="grid-3">
+      <div class="card">
+        <span class="eyebrow">01 · Registro simple</span>
+        <h3>Crea tu cuenta en segundos</h3>
+        <p>Solo ingresas tus datos de contacto, cuántas horas por semana deseas y tu disponibilidad horaria preferida.</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">02 · Evaluación y agenda</span>
+        <h3>Tu docente evalúa y agenda</h3>
+        <p>El sistema asigna un profesor, genera su agenda inicial y en la primera clase evalúa tu nivel real de portugués.</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">03 · Portal completo</span>
+        <h3>Clases, cobros y factura PDF</h3>
+        <p>Visualiza tus próximas sesiones, avances por clase, cobros a $6,00/hora y descarga tus facturas en PDF.</p>
+      </div>
+    </div>
+
+    <div class="calc-box">
+      <div>
+        <span class="eyebrow">Tarifa transparente</span>
+        <h2 style="font-size:30px;color:var(--green-deep);margin-bottom:8px;">Calcula tu ritmo semanal</h2>
+        <p style="color:var(--muted);margin:0;">Todas las clases en línea cuestan <strong>$6,00 por hora</strong>, con horario a acordar.</p>
+        <div class="hour-pills" id="hour-pills">
+          <button type="button" data-hours="1">1h / sem</button>
+          <button type="button" class="active" data-hours="2">2h / sem</button>
+          <button type="button" data-hours="3">3h / sem</button>
+          <button type="button" data-hours="4">4h / sem</button>
+          <button type="button" data-hours="5">5h / sem</button>
+        </div>
+      </div>
+      <div class="calc-result">
+        <small style="text-transform:uppercase;letter-spacing:0.1em;font-weight:800;color:var(--green);">Inversión mensual estimada</small>
+        <div class="calc-big" id="calc-monthly">$48,00</div>
+        <p style="color:var(--muted);font-size:13px;margin:4px 0 18px;" id="calc-detail">8 horas al mes · $6,00 / hora · Horario a acordar</p>
+        <a href="{% url 'registro' %}" class="btn btn-gold" style="width:100%;">Registrarme ahora →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll("#hour-pills button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#hour-pills button").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const h = Number(btn.dataset.hours);
+      const monthly = (h * 4 * 6).toFixed(2).replace(".", ",");
+      document.getElementById("calc-monthly").textContent = `$${monthly}`;
+      document.getElementById("calc-detail").textContent = `${h * 4} horas al mes · $6,00 / hora · Horario a acordar`;
+    });
+  });
+</script>
+{% endblock %}
